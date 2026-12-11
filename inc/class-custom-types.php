@@ -725,6 +725,44 @@ class Custom_Types {
 			),
 		]);
 
+		// Cộng tác (giống Thiết kế 2 / document, module modules/collaboration)
+		register_post_type('collaboration', [
+			'labels'              => [
+				'name'               => 'Cộng tác',
+				'singular_name'      => 'Cộng tác',
+				'add_new'            => 'Thêm mới Cộng tác',
+				'add_new_item'       => 'Thêm mới Cộng tác',
+				'edit_item'          => 'Sửa Cộng tác',
+				'new_item'           => 'Cộng tác mới',
+				'view_item'          => 'Xem Cộng tác',
+				'search_items'       => 'Tìm Cộng tác',
+				'not_found'          => 'Không có Cộng tác nào',
+				'not_found_in_trash' => 'Không có Cộng tác nào trong Thùng rác',
+				'parent_item_colon'  => 'Cộng tác cấp trên:',
+				'menu_name'          => 'Cộng tác',
+			],
+			'hierarchical'        => false,
+			'public'              => true,
+			'show_ui'             => true,
+			'show_in_menu'        => true,
+			'show_in_admin_bar'   => true,
+			'menu_position'       => 2,
+			'menu_icon'           => 'dashicons-groups',
+			'show_in_nav_menus'   => false,
+			'publicly_queryable'  => false, // ẩn bài viết ở front-end
+			'exclude_from_search' => true, // loại khỏi kết quả tìm kiếm
+			'has_archive'         => false,
+			'query_var'           => true,
+			'can_export'          => true,
+			'rewrite'             => false,
+			'capability_type'     => ['collaboration','collaborations'],
+			'map_meta_cap'     => true,
+			'supports'            => array(
+				'title',
+				'thumbnail',
+			),
+		]);
+
 		// TIẾN ĐỘ THIẾT KẾ 2
 		register_post_type('dprogress', [
 			'labels'              => [
@@ -3542,6 +3580,35 @@ class Custom_Types {
 				'edit_terms'   => 'edit_documents',
 				'delete_terms' => 'edit_documents',
 				'assign_terms' => 'edit_documents',
+			],
+			'public' => false,
+			'show_in_nav_menus' => false,
+			'show_tagcloud' => false,
+		]); // our new 'format' taxonomy
+
+		// Nhóm Cộng tác
+		register_taxonomy('collaboration_cat', 'collaboration', [
+			'hierarchical'      => true,
+			'labels'            => [
+				'name'              => 'Nhóm Cộng tác',
+				'singular_name'     => 'Nhóm Cộng tác',
+				'search_items'      => 'Tìm Nhóm Cộng tác',
+				'all_items'         => 'Tất cả Nhóm Cộng tác',
+				'edit_item'         => 'Sửa Nhóm Cộng tác',
+				'update_item'       => 'Cập nhật Nhóm Cộng tác',
+				'add_new_item'      => 'Thêm Nhóm Cộng tác mới',
+				'new_item_name'     => 'Nhóm Cộng tác mới',
+				'menu_name'         => 'Nhóm Cộng tác',
+			],
+			'show_ui'           => true,
+			'show_admin_column' => true,
+			'query_var'         => false,
+			'rewrite'           => false,
+			'capabilities'      => [
+				'manage_terms' => 'edit_collaborations',
+				'edit_terms'   => 'edit_collaborations',
+				'delete_terms' => 'edit_collaborations',
+				'assign_terms' => 'edit_collaborations',
 			],
 			'public' => false,
 			'show_in_nav_menus' => false,

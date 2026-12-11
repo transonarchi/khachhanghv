@@ -20,6 +20,7 @@ $menus = [
 	'bidfurniture'  => 'MỞ THẦU ĐỒ GỖ',
 	'pprogress'  => 'THI CÔNG ĐỒ GỖ',
 	'document'  => 'THIẾT KẾ',
+	'collaboration'  => 'CỘNG TÁC',
 	'dprogress'  => 'TIẾN ĐỘ THIẾT KẾ',
 	'design'  => 'QUY CÁCH HỒ SƠ',
 	'expert'  => 'CHUYÊN GIA',

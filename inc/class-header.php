@@ -554,6 +554,46 @@ class Header {
 		return $menu_html;
 	}
 
+	private function collaboration_menu() {
+		global $current_client;
+		$menu_html = '';
+		if($this->passwords) {
+			$collaboration_page = Common::get_custom_page('collaboration.php');
+			if( $collaboration_page && (current_user_can('read_collaborations') || current_user_can('edit_collaborations')) ) {
+				$collaboration_page_url = get_permalink($collaboration_page);
+				$this_template = is_page_template('collaboration.php') ? true : false;
+				$menu_html .= '<li class="menu-item menu-item-has-children d-flex position-relative align-items-center';
+				if($this_template) {
+					$menu_html .= ' current-menu-ancestor current-menu-parent';
+				}
+				$menu_html .= '">';
+				$menu_html .= '<a href="#">'.esc_html($collaboration_page->post_title).'</a>';
+				$menu_html .= '<a href="javascript:void(0)" class="toggle-sub-menu d-flex align-items-center"></a>';
+				$menu_html .= '<ul class="sub-menu sub-passwords-menu">';
+				foreach ($this->passwords as $key => $value) {
+					// $menu_html .= '<li class="menu-item';
+					// $menu_html .= ($this_template && $current_client && $value->term_id==$current_client->term_id)?' current-menu-item':'';
+					// $menu_html .= '">';
+					// $menu_html .= '<a href="'.esc_url($collaboration_page_url).'?client='.absint($value->term_id).'">'.esc_html($value->name).'</a>';
+					// $menu_html .= '</li>';
+
+					$menu_html .= '<li class="menu-item d-flex justify-content-between';
+					$menu_html .= ($this_template && $current_client && $value->term_id==$current_client->term_id)?' current-menu-item':'';
+					$menu_html .= '" data-tax="passwords" data-id="'.absint($value->term_id).'">';
+					$menu_html .= '<div class="d-flex">';
+					$menu_html .= '<button type="button" class="btn btn-sm border border-secondary-subtle m-1 dashicons-before dashicons-arrow-up-alt term-push-button term-push-top"></button>';
+					$menu_html .= '<a href="'.esc_url($collaboration_page_url).'?client='.absint($value->term_id).'">'.esc_html($value->name).'</a>';
+					$menu_html .= '</div>';
+					$menu_html .= '<button type="button" class="btn btn-sm border border-secondary-subtle m-1 dashicons-before dashicons-arrow-down-alt term-push-button term-push-bottom"></button>';
+					$menu_html .= '</li>';
+				}
+				$menu_html .= '</ul>';
+				$menu_html .= '</li>';
+			}
+		}
+		return $menu_html;
+	}
+
 	private function dconstruction_menu() {
 		global $current_client;
 		$menu_html = '';

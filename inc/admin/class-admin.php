@@ -12,6 +12,9 @@ class Admin {
 
 		require_once THEME_DIR.'/inc/admin/class-admin-document.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-document_cat.php';
+
+		require_once THEME_DIR.'/inc/admin/class-admin-collaboration.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-collaboration_cat.php';
 		
 		require_once THEME_DIR.'/inc/admin/class-admin-gzalo.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-gzalo_cat.php';

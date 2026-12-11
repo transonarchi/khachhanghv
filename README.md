@@ -48,13 +48,14 @@ inc/modules/
                                dựng trang qua Module::render_page()                               [Registry + Front Controller]
 modules/
   _card/                       View, JS, CSS dùng chung cho mọi Card_Module
-  _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug, in inline)
+  _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug,
+                               __POST_TYPE__ bằng post type, in inline)
   _shared/families/<nhóm>/     Lớp + view dùng chung cho nhóm module chép y nhau (chỉ khác slug):
                                dconstruction (dconstruction, dientuong, mande, structure, transandn,
                                isoarchitecture, isointerior, hsxp, fullarchitecture),
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
-                               design (design, expert)
+                               design (design, expert), documents (documents, collaboration)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ posting/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
@@ -166,6 +167,16 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.11.0 – Module Cộng tác
+- Thêm module **Cộng tác** (`collaboration`), giống hệt Hồ sơ thiết kế (`documents`): post type `collaboration`,
+  taxonomy `collaboration_cat`, quyền `read_collaborations`/`edit_collaborations`, option admin `collaboration_*`,
+  menu header "CỘNG TÁC" (menu con theo chủ đầu tư như Hồ sơ thiết kế), mục "CỘNG TÁC" trong cài đặt "Sắp xếp menu",
+  template trang "Cộng tác".
+- `documents` chuyển thành nhóm `modules/_shared/families/documents/` dùng chung với `collaboration`; CSS/JS thành mẫu
+  `modules/_shared/{css,js}/documents-family.*`. Mọi tên dữ liệu (meta, REST `/theme-api/v1/<post type>/...`, class HTML)
+  lấy theo post type, nên dữ liệu, REST và giao diện của `documents` giữ nguyên.
+- `View_Module::shared_template()` thay thêm chuỗi `__POST_TYPE__` bằng post type của module.
 
 ### 4.10.0 – Module Kiến trúc full
 - Thêm module **Kiến trúc full** (`fullarchitecture`), cấu trúc giống Kết cấu (`structure`), thuộc nhóm `dconstruction`:
