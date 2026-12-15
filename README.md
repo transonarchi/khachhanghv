@@ -48,18 +48,21 @@ inc/modules/
                                dựng trang qua Module::render_page()                               [Registry + Front Controller]
 modules/
   _card/                       View, JS, CSS dùng chung cho mọi Card_Module
-  _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug, in inline)
+  _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug,
+                               __POST_TYPE__ bằng post type, in inline)
   _shared/families/<nhóm>/     Lớp + view dùng chung cho nhóm module chép y nhau (chỉ khác slug):
                                dconstruction (dconstruction, dientuong, mande, structure, transandn,
                                isoarchitecture, isointerior, hsxp, fullarchitecture),
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
-                               design (design, expert)
+                               design (design, expert), documents (documents, collaboration)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ posting/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
   may/                         module.php trả về MẢNG 18 Card_Module MÁY 01..18 (may01..may18), cấu hình giống collection.
-                               Danh sách máy + post type/taxonomy + option admin + menu admin: inc/class-machines.php
+                               Danh sách máy: inc/class-machines.php (lớp con của inc/class-card-group.php)
+  hangmuc/                     module.php trả về MẢNG 7 Card_Module HẠNG MỤC (tubep, thangbo, thangmay, sofa, nennha,
+                               trannha, dtuong), giống MÁY 01. Danh sách: inc/class-building-items.php
   <module thuộc nhóm>/         chỉ có module.php: return new HV_<Nhóm>_Family_Module('<slug>', [...]);
   <các module còn lại>/        module.php (cấu hình), class-<slug>-module.php (nghiệp vụ),
                                views/view.php, static/css, static/js (nếu không dùng mẫu chung)
@@ -78,11 +81,18 @@ Các thao tác chung (sắp xếp, đẩy đầu/cuối, bật/tắt, modal) s�
 3. Tạo `modules/abc/module.php`: `return new \HomeViet\Modules\Card_Module('abc', ['title' => 'Tên trang']);`
 4. Tạo trang, chọn template "Tên trang". **Không cần gắn shortcode**.
 
-**Nhóm MÁY 01..18** (`may01`..`may18`): không chép 18 lần như collection mà sinh bằng vòng lặp từ `Machines::slugs()`
-trong `inc/class-machines.php` (post type, taxonomy, option Unyson qua filter `fw_post_options`, menu admin gom vào 1 menu "MÁY",
-màn hình admin, blacklist Duplicate Post). Module: `modules/may/module.php` (Registry nhận mảng module).
-Front-end: dòng menu thứ 4 `#main-menu-4` (`Header::machines_menu()`), cố định theo số máy, chỉ hiện máy đã có trang và người dùng có quyền.
-Thêm máy: tăng `Machines::COUNT`.
+**Nhóm module sinh từ danh sách** (lớp cha `Card_Group`, `inc/class-card-group.php`): mỗi phần tử là 1 module kiểu thẻ
+cấu hình giống collection, không chép từng module mà sinh bằng vòng lặp từ `<Nhóm>::slugs()` (post type, taxonomy,
+option Unyson qua filter `fw_post_options`, menu admin gom vào 1 menu của nhóm, màn hình admin, blacklist Duplicate Post).
+Lớp con chỉ khai báo `build_slugs()` (slug => tên), `MENU_TITLE`, `MENU_ICON`, `MENU_POSITION`, `NONCE`.
+Front-end: mỗi nhóm 1 dòng menu (`Header::card_group_menu()`), cố định theo thứ tự danh sách, chỉ hiện module đã có trang
+và người dùng có quyền. Hiện có 2 nhóm:
+- **MÁY 01..18** (`may01`..`may18`, `inc/class-machines.php`, `modules/may/module.php`): menu admin "MÁY", dòng menu thứ 4
+  `#main-menu-4`. Thêm máy: tăng `Machines::COUNT`.
+- **HẠNG MỤC** (`inc/class-building-items.php`, `modules/hangmuc/module.php`): Tủ bếp `tubep`, Thang bộ `thangbo`,
+  Thang máy `thangmay`, Sofa `sofa`, Nền nhà `nennha`, Trần nhà `trannha`, Diện tường `dtuong` (không dùng `dientuong`
+  vì đã là module "Diện tường + Đồ"). Menu admin "HẠNG MỤC", dòng menu thứ 5 `#main-menu-5`.
+  Thêm hạng mục: thêm 1 dòng vào `Building_Items::build_slugs()`.
 
 **Trang của module:** chọn page template "<Tên>" (template ảo `<slug>.php`). `Module::render_page()` in phân quyền, tiêu đề
 (kèm mục con theo cấu hình `sub_term_global`, vd `current_client`) và nội dung module. Cấu hình liên quan trong `module.php`:
@@ -166,6 +176,30 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.10.1 – Menu ngang tự đóng khi chuyển trang
+- Khi bấm một mục trong menu ngang (`#nav-container-2`) để chuyển trang, trang mới tải xong menu ở trạng thái đóng
+  (cờ `hv_close_hmenu` trong `sessionStorage`; cũng xử lý trang khôi phục từ bfcache qua `pageshow`).
+  Bỏ qua nút mở sub menu, link `#`, mở tab mới / Ctrl-Shift-click. Tải lại trang bình thường vẫn mở menu như cũ.
+### 4.12.0 – Nhóm module HẠNG MỤC (Tủ bếp, Thang bộ, Thang máy, Sofa, Nền nhà, Trần nhà, Diện tường)
+- Thêm 7 module kiểu thẻ giống MÁY 01: **Tủ bếp** (`tubep`), **Thang bộ** (`thangbo`), **Thang máy** (`thangmay`),
+  **Sofa** (`sofa`), **Nền nhà** (`nennha`), **Trần nhà** (`trannha`), **Diện tường** (`dtuong`): post type `<slug>`,
+  taxonomy `<slug>_cat`, quyền `read_<slug>s`/`edit_<slug>s`, option admin `<slug>_*`, template trang theo tên module.
+  Admin gom vào 1 menu "HẠNG MỤC"; header thêm dòng menu thứ 5 (`#main-menu-5`, cả menu mobile).
+- Phần dùng chung của nhóm MÁY tách thành lớp cha `Card_Group` (`inc/class-card-group.php`); `Machines` và
+  `Building_Items` chỉ khai báo danh sách. Hành vi, dữ liệu và quyền của MÁY 01..18 giữ nguyên.
+  `Header::machines_menu()` đổi thành `Header::card_group_menu($slugs)`.
+- CSS `admin-machine.css`: ẩn ô "nhóm cha" khi thêm nhanh nhóm cho mọi taxonomy của các nhóm (trước chỉ `may*`).
+
+### 4.11.0 – Module Cộng tác
+- Thêm module **Cộng tác** (`collaboration`), giống hệt Hồ sơ thiết kế (`documents`): post type `collaboration`,
+  taxonomy `collaboration_cat`, quyền `read_collaborations`/`edit_collaborations`, option admin `collaboration_*`,
+  menu header "CỘNG TÁC" (menu con theo chủ đầu tư như Hồ sơ thiết kế), mục "CỘNG TÁC" trong cài đặt "Sắp xếp menu",
+  template trang "Cộng tác".
+- `documents` chuyển thành nhóm `modules/_shared/families/documents/` dùng chung với `collaboration`; CSS/JS thành mẫu
+  `modules/_shared/{css,js}/documents-family.*`. Mọi tên dữ liệu (meta, REST `/theme-api/v1/<post type>/...`, class HTML)
+  lấy theo post type, nên dữ liệu, REST và giao diện của `documents` giữ nguyên.
+- `View_Module::shared_template()` thay thêm chuỗi `__POST_TYPE__` bằng post type của module.
 
 ### 4.10.0 – Module Kiến trúc full
 - Thêm module **Kiến trúc full** (`fullarchitecture`), cấu trúc giống Kết cấu (`structure`), thuộc nhóm `dconstruction`:

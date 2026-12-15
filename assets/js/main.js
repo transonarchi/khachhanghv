@@ -695,20 +695,54 @@ jQuery(function($){
 	
 	});
 
-	$('.toggle-menu').on('click', function(e){
+	// Menu ngang (#nav-container-2): đóng/mở. Mở là mặc định khi tải trang.
+	// animate=false: đổi trạng thái ngay, không hiệu ứng (dùng khi khôi phục lúc tải trang).
+	function setHorizontalMenu(open, animate) {
 		const $navContainer2 = $('#nav-container-2');
-		const isHide = $navContainer2.hasClass('hide-menu');
+		if(!$navContainer2.length) return;
 		const root = document.documentElement;
 
-		if(isHide) {
+		if(open) {
 			$navContainer2.removeClass('hide-menu');
-			$navContainer2.slideDown();
+			animate ? $navContainer2.stop(true, true).slideDown() : $navContainer2.stop(true, true).show();
 			root.style.setProperty('--site-header--height', root.style.getPropertyValue('--site-header--height-hold').trim());
 		} else {
 			$navContainer2.addClass('hide-menu');
-			$navContainer2.slideUp();
+			animate ? $navContainer2.stop(true, true).slideUp() : $navContainer2.stop(true, true).hide();
 			root.style.setProperty('--site-header--height', '0px');
 		}
+	}
+
+	$('.toggle-menu').on('click', function(e){
+		setHorizontalMenu($('#nav-container-2').hasClass('hide-menu'), true);
+	});
+
+	// Bấm một mục menu ngang để chuyển trang => sau khi trang mới tải, menu ở trạng thái đóng.
+	// Chỉ ghi nhận link thật (bỏ qua nút mở sub menu, link "#", nút sắp xếp, link mở tab mới).
+	// sessionStorage có thể bị chặn => bỏ qua, chỉ không đóng được.
+	const HV_CLOSE_MENU_KEY = 'hv_close_hmenu';
+	$('#nav-container-2').on('click', 'a[href]', function(e){
+		const $a = $(this);
+		const href = $a.attr('href') || '';
+		if($a.hasClass('toggle-sub-menu') || href === '' || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
+		if($a.attr('target') === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || e.which === 2) return;
+		try { sessionStorage.setItem(HV_CLOSE_MENU_KEY, '1'); } catch(err) {}
+	});
+
+	function applyCloseMenuAfterNavigate() {
+		let flag = false;
+		try {
+			flag = sessionStorage.getItem(HV_CLOSE_MENU_KEY) === '1';
+			if(flag) sessionStorage.removeItem(HV_CLOSE_MENU_KEY);
+		} catch(err) {}
+		if(flag) setHorizontalMenu(false, false);
+	}
+	applyCloseMenuAfterNavigate();
+
+	// Trình duyệt khôi phục trang từ bfcache (Back/Forward): script không chạy lại, DOM giữ nguyên
+	// trạng thái lúc rời trang (menu có thể đang mở) => đóng lại nếu có cờ.
+	window.addEventListener('pageshow', function(ev){
+		if(ev.persisted) applyCloseMenuAfterNavigate();
 	});
 
 	// Thu/mở cột "nhảy tới mục" bên trái (desktop). Hiệu ứng nằm ở CSS (class ancho-collapsed trên <html>).

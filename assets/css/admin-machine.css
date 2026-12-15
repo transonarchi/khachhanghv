@@ -1,5 +1,6 @@
-/* Nhóm MÁY (inc/class-machines.php): ẩn chọn "nhóm cha" khi thêm nhanh nhóm trong trang sửa bài */
-[id^="newmay"][id$="_cat_parent"] {
+/* Nhóm Card_Group (MÁY, HẠNG MỤC - inc/class-card-group.php): ẩn chọn "nhóm cha" khi thêm nhanh nhóm trong trang sửa bài.
+   File này chỉ nạp ở màn hình của các nhóm đó nên chọn chung mọi taxonomy <slug>_cat. */
+[id^="new"][id$="_cat_parent"] {
 	display: none;
 }
 

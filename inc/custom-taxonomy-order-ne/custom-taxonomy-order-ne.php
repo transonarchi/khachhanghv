@@ -89,6 +89,11 @@ final class Custome_Taxonomy_Order_Ne {
 			return $cap;
 		});
 
+		add_filter('customtaxorder_custom_cap_collaboration_cat', function($cap){
+			$cap = 'edit_collaborations';
+			return $cap;
+		});
+
 		add_filter('customtaxorder_custom_cap_dprogress_cat', function($cap){
 			$cap = 'edit_dprogresss';
 			return $cap;

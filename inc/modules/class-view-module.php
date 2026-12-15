@@ -79,7 +79,7 @@ abstract class View_Module extends Module {
 	 *   css, js      đường dẫn file trong thư mục module (mặc định static/css/styles.css, static/js/scripts.js)
 	 *   css_template, js_template
 	 *                tên file dùng chung trong modules/_shared/{css,js}/ cho các module giống hệt nhau
-	 *                (chỉ khác slug). Chuỗi __SLUG__ trong file được thay bằng slug rồi in inline.
+	 *                (chỉ khác slug). Chuỗi __SLUG__ trong file được thay bằng slug, __POST_TYPE__ bằng post type, rồi in inline.
 	 *
 	 * Handle giữ tên cũ 'fw-shortcode-<slug>'.
 	 */
@@ -116,14 +116,14 @@ abstract class View_Module extends Module {
 	}
 
 	/**
-	 * Nội dung file mẫu dùng chung (modules/_shared/...) với __SLUG__ đã thay bằng slug module.
+	 * Nội dung file mẫu dùng chung (modules/_shared/...) với __SLUG__ / __POST_TYPE__ đã thay bằng slug / post type của module.
 	 */
 	protected function shared_template( $rel ) {
 		$file = THEME_DIR . '/modules/_shared/' . $rel;
 		if ( ! file_exists( $file ) ) {
 			return '';
 		}
-		return str_replace( '__SLUG__', $this->slug, file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		return str_replace( [ '__SLUG__', '__POST_TYPE__' ], [ $this->slug, $this->post_type() ], file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
 
 	/**

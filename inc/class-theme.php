@@ -15,8 +15,10 @@ class Theme {
 		include_once THEME_DIR.'/inc/admin/class-admin.php';
 
 		include_once THEME_DIR.'/inc/class-custom-types.php';
-		// Nhóm module MÁY 01..18: post type, option admin, menu admin (xem modules/may/module.php)
-		include_once THEME_DIR.'/inc/class-machines.php';
+		// Nhóm module kiểu thẻ sinh từ danh sách: post type, option admin, menu admin (lớp cha Card_Group)
+		include_once THEME_DIR.'/inc/class-card-group.php';
+		include_once THEME_DIR.'/inc/class-machines.php';       // MÁY 01..18 (modules/may/module.php)
+		include_once THEME_DIR.'/inc/class-building-items.php'; // HẠNG MỤC (modules/hangmuc/module.php)
 		//include_once THEME_DIR.'/inc/class-background-process.php';
 		include_once THEME_DIR.'/inc/class-scheduler.php';
 
