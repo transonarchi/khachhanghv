@@ -61,8 +61,8 @@ modules/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
   may/                         module.php trả về MẢNG 18 Card_Module MÁY 01..18 (may01..may18), cấu hình giống collection.
                                Danh sách máy: inc/class-machines.php (lớp con của inc/class-card-group.php)
-  hangmuc/                     module.php trả về MẢNG 7 Card_Module HẠNG MỤC (tubep, thangbo, thangmay, sofa, nennha,
-                               trannha, dtuong), giống MÁY 01. Danh sách: inc/class-building-items.php
+  hangmuc/                     module.php trả về MẢNG 17 Card_Module HẠNG MỤC (sofa, tutrangtri, ketivi, ... camera),
+                               giống MÁY 01. Danh sách: inc/class-building-items.php
   <module thuộc nhóm>/         chỉ có module.php: return new HV_<Nhóm>_Family_Module('<slug>', [...]);
   <các module còn lại>/        module.php (cấu hình), class-<slug>-module.php (nghiệp vụ),
                                views/view.php, static/css, static/js (nếu không dùng mẫu chung)
@@ -89,9 +89,11 @@ Front-end: mỗi nhóm 1 dòng menu (`Header::card_group_menu()`), cố định 
 và người dùng có quyền. Hiện có 2 nhóm:
 - **MÁY 01..18** (`may01`..`may18`, `inc/class-machines.php`, `modules/may/module.php`): menu admin "MÁY", dòng menu thứ 4
   `#main-menu-4`. Thêm máy: tăng `Machines::COUNT`.
-- **HẠNG MỤC** (`inc/class-building-items.php`, `modules/hangmuc/module.php`): Tủ bếp `tubep`, Thang bộ `thangbo`,
-  Thang máy `thangmay`, Sofa `sofa`, Nền nhà `nennha`, Trần nhà `trannha`, Diện tường `dtuong` (không dùng `dientuong`
-  vì đã là module "Diện tường + Đồ"). Menu admin "HẠNG MỤC", dòng menu thứ 5 `#main-menu-5`.
+- **HẠNG MỤC** (`inc/class-building-items.php`, `modules/hangmuc/module.php`), theo thứ tự menu: Sofa `sofa`,
+  Tủ trang trí `tutrangtri`, Kệ tivi `ketivi`, Thang bộ `thangbo`, Thang máy `thangmay`, Cửa chính `cuachinh`,
+  Cửa nhôm kính `cuanhomkinh`, Cửa thông phòng `cuathongphong`, Tủ bếp `tubep`, Bàn soạn `bansoan`, Bàn ăn `banan`,
+  Lavabo `lavabo`, Trần nhà `trannha`, Nền nhà `nennha`, Diện tường `dtuong` (không dùng `dientuong` vì đã là module
+  "Diện tường + Đồ"), Ánh sáng `anhsang`, Camera `camera`. Menu admin "HẠNG MỤC", dòng menu thứ 5 `#main-menu-5`.
   Thêm hạng mục: thêm 1 dòng vào `Building_Items::build_slugs()`.
 
 **Trang của module:** chọn page template "<Tên>" (template ảo `<slug>.php`). `Module::render_page()` in phân quyền, tiêu đề
@@ -176,6 +178,17 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.13.0 – HẠNG MỤC thêm 10 hạng mục (17 tất cả)
+- Thêm 10 module kiểu thẻ giống các hạng mục sẵn có: **Tủ trang trí** (`tutrangtri`), **Kệ tivi** (`ketivi`),
+  **Cửa chính** (`cuachinh`), **Cửa nhôm kính** (`cuanhomkinh`), **Cửa thông phòng** (`cuathongphong`),
+  **Bàn soạn** (`bansoan`), **Bàn ăn** (`banan`), **Lavabo** (`lavabo`), **Ánh sáng** (`anhsang`), **Camera** (`camera`):
+  post type `<slug>`, taxonomy `<slug>_cat`, quyền `read_<slug>s`/`edit_<slug>s`, option admin `<slug>_*`,
+  template trang theo tên hạng mục, menu con trong menu admin "HẠNG MỤC".
+- Sắp lại thứ tự hạng mục (menu admin và dòng menu HẠNG MỤC ở header): Sofa, Tủ trang trí, Kệ tivi, Thang bộ, Thang máy,
+  Cửa chính, Cửa nhôm kính, Cửa thông phòng, Tủ bếp, Bàn soạn, Bàn ăn, Lavabo, Trần nhà, Nền nhà, Diện tường, Ánh sáng, Camera.
+  Dữ liệu của 7 hạng mục cũ giữ nguyên.
+- Code: `Building_Items::build_slugs()` (`inc/class-building-items.php`).
 
 ### 4.10.1 – Menu ngang tự đóng khi chuyển trang
 - Khi bấm một mục trong menu ngang (`#nav-container-2`) để chuyển trang, trang mới tải xong menu ở trạng thái đóng
