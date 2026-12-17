@@ -2,7 +2,7 @@
 namespace HomeViet;
 
 /**
- * Nhóm module "HẠNG MỤC": Tủ bếp, Thang bộ, Thang máy, Sofa, Nền nhà, Trần nhà, Diện tường.
+ * Nhóm module "HẠNG MỤC" (17 hạng mục nội thất, danh sách trong build_slugs()).
  *
  * Mỗi hạng mục là 1 module kiểu thẻ giống hệt MÁY 01 (cấu hình như "Bộ sưu tập" - collection): post type <slug>,
  * taxonomy <slug>_cat, quyền read_<slug>s / edit_<slug>s, option admin <slug>_*, template trang "<slug>.php".
@@ -27,13 +27,23 @@ final class Building_Items extends Card_Group {
 	/** @return array<string,string> slug => tên hiển thị, theo thứ tự hiện trên menu */
 	protected static function build_slugs() {
 		return [
-			'tubep'    => 'Tủ bếp',
-			'thangbo'  => 'Thang bộ',
-			'thangmay' => 'Thang máy',
-			'sofa'     => 'Sofa',
-			'nennha'   => 'Nền nhà',
-			'trannha'  => 'Trần nhà',
-			'dtuong'   => 'Diện tường',
+			'sofa'          => 'Sofa',
+			'tutrangtri'    => 'Tủ trang trí',
+			'ketivi'        => 'Kệ tivi',
+			'thangbo'       => 'Thang bộ',
+			'thangmay'      => 'Thang máy',
+			'cuachinh'      => 'Cửa chính',
+			'cuanhomkinh'   => 'Cửa nhôm kính',
+			'cuathongphong' => 'Cửa thông phòng',
+			'tubep'         => 'Tủ bếp',
+			'bansoan'       => 'Bàn soạn',
+			'banan'         => 'Bàn ăn',
+			'lavabo'        => 'Lavabo',
+			'trannha'       => 'Trần nhà',
+			'nennha'        => 'Nền nhà',
+			'dtuong'        => 'Diện tường',
+			'anhsang'       => 'Ánh sáng',
+			'camera'        => 'Camera',
 		];
 	}
 }
