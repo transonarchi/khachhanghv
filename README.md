@@ -60,7 +60,8 @@ modules/
                                design (design, expert), documents (documents, collaboration),
                                cpricing (cpricing, task), architecture (architecture, interior),
                                advert (advert, event, investment, billboard, work),
-                               abi (abi, branch, espec, ispec)
+                               abi (abi, branch, espec, ispec),
+                               branding (branding, cservice)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ posting/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
@@ -189,6 +190,18 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.22.0 – Gom Bộ thương hiệu, CSKH thành nhóm `branding` (Đợt 3, nhóm 6)
+- `branding`, `cservice` chuyển thành nhóm `modules/_shared/families/branding/` (lớp `HV_Branding_Family_Module` + `view.php`),
+  JS thành mẫu `modules/_shared/js/branding-family.js` (`__SLUG__`). Mỗi module chỉ còn `module.php`; xóa `class-<slug>-module.php`, `views/`, `static/` riêng.
+  CSS giữ nguyên (`branding-family.css`). Nhóm không có ngữ cảnh: dữ liệu sửa nhanh lưu ở post meta `_data` của phần tử (khác nhóm `abi`).
+- Chỉ gom, không đổi hành vi: slug/post type/taxonomy/quyền/option/template, route + tham số + response (kể cả thứ tự khóa JSON), post meta (`_data`, `_<slug>_removed`, `_<slug>_hide`), HTML/class/id không đổi.
+  Hai module không có `attachment-delete`/`chunk-upload` nên không có thêm gì ở các route này.
+- Khác biệt khai báo ở khóa `family` trong `module.php` (xem `HV_Branding_Family_Module::FAMILY_DEFAULTS`): `control_layout` (`inline` cservice | `rows` branding: nút Gốc/Slides/Thư mục),
+  `content_formatter` (`format` branding | `the_content` cservice: popover "ÁP DỤNG"), `editor_height` (branding 560, cservice 600). Khóa lạ bị báo `_doing_it_wrong` (`check_family_keys()`).
+- Hàm `update_item`/`item_toggle`/`item_toggle_hide` thay `update_<slug>`/`<slug>_toggle[_hide]` (chỉ dùng làm callback route). Lấy bản cservice làm gốc, giữ nút "File" xanh (`$default_files`) của cservice, branding vốn đã có.
+- Khác biệt vụn còn lại ở JS branding: khi mở modal sửa nhanh, mẫu dùng `$body.text('Đang tải...')` thay cho `$body.html(...)` (chuỗi hằng nên DOM như nhau) và đặt lệnh này trước `$button.prop('disabled')`; không ảnh hưởng kết quả. JS nay in inline nên không cần đổi `assets.version`.
+- Code: `modules/_shared/families/branding/class-branding-family.php`, `view.php`, `modules/_shared/js/branding-family.js`, `modules/{branding,cservice}/module.php`.
 
 ### 4.21.0 – Gom Quy cách, Cộng sự, SPEC Ngoại thất, SPEC Nội thất thành nhóm `abi` (Đợt 3, nhóm 5)
 - `abi`, `branch`, `espec`, `ispec` chuyển thành nhóm `modules/_shared/families/abi/` (lớp `HV_Abi_Family_Module` + `view.php`),
