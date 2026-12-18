@@ -385,6 +385,100 @@ abstract class View_Module extends Module {
 		}
 	}
 
+	/**
+	 * Tệp $attachment_id có được phép đưa MỚI vào dữ liệu phần tử qua route update không?
+	 * Phải là attachment và do chính người dùng đang đăng nhập tải lên (hoặc người có manage_options),
+	 * để không ai gắn tệp của người khác rồi xóa nó bằng attachment-delete / bỏ chọn.
+	 */
+	protected function can_attach_new( $attachment_id ) {
+		$attachment_id = absint( $attachment_id );
+		$post          = $attachment_id ? get_post( $attachment_id ) : null;
+
+		if ( ! $post || 'attachment' !== $post->post_type ) {
+			return false;
+		}
+
+		return current_user_can( 'manage_options' ) || (int) $post->post_author === get_current_user_id();
+	}
+
+	/**
+	 * Giá trị đơn của khóa tệp (file_id, file1...) nhận từ route update.
+	 * Giữ nguyên nếu rỗng/0 (người dùng gỡ tệp) hoặc bằng giá trị đang lưu; khác đi thì
+	 * $allow_new = false (tệp chỉ vào qua chunk_upload, đã ghi thẳng vào dữ liệu) => giữ giá trị cũ;
+	 * $allow_new = true (tệp chọn từ wp.media) => nhận nếu can_attach_new(), ngược lại giữ giá trị cũ.
+	 */
+	protected function sanitize_attachment_field( $new, $old, $allow_new = false ) {
+		$new_id = is_scalar( $new ) ? absint( $new ) : 0;
+		$old_id = is_scalar( $old ) ? absint( $old ) : 0;
+
+		if ( ! $new_id ) {
+			return is_scalar( $new ) ? $new : '';
+		}
+
+		if ( $new_id === $old_id || ( $allow_new && $this->can_attach_new( $new_id ) ) ) {
+			return $new_id;
+		}
+
+		return $old;
+	}
+
+	/**
+	 * Danh sách ID tệp (images) chọn từ wp.media nhận từ route update: giữ ID đang lưu,
+	 * ID mới chỉ nhận khi can_attach_new(); giữ thứ tự của $new, bỏ trùng.
+	 * $new rỗng (xóa hết) trả về như cũ; không phải mảng mà có giá trị thì giữ danh sách cũ.
+	 */
+	protected function sanitize_attachment_list( $new, $old ) {
+		if ( empty( $new ) ) {
+			return $new;
+		}
+
+		if ( ! is_array( $new ) ) {
+			return $old;
+		}
+
+		$old_ids = array_map( 'absint', (array) $old );
+		$result  = [];
+
+		foreach ( $new as $id ) {
+			$id = absint( $id );
+			if ( $id && ! in_array( $id, $result, true ) && ( in_array( $id, $old_ids, true ) || $this->can_attach_new( $id ) ) ) {
+				$result[] = $id;
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Áp các quy tắc trên cho dữ liệu phần tử mới ($new) trước khi lưu, so với dữ liệu đang lưu ($old).
+	 * Gọi ngay sau khi dựng mảng $new_<slug>_data ở route update (xem B1 trong changelog 4.15.1).
+	 *
+	 * @param array $upload_keys Khóa chỉ vào qua chunk_upload (file_id, attachment_id): không nhận ID mới từ request
+	 * @param array $pick_keys   Khóa chọn từ wp.media (file1.., contract, images): giá trị đơn hoặc mảng, ID mới phải qua can_attach_new()
+	 */
+	protected function guard_item_attachments( array $new, $old, array $upload_keys = [], array $pick_keys = [] ) {
+		$old = is_array( $old ) ? $old : [];
+
+		foreach ( $upload_keys as $key ) {
+			if ( array_key_exists( $key, $new ) ) {
+				$new[ $key ] = $this->sanitize_attachment_field( $new[ $key ], isset( $old[ $key ] ) ? $old[ $key ] : '' );
+			}
+		}
+
+		foreach ( $pick_keys as $key ) {
+			if ( ! array_key_exists( $key, $new ) ) {
+				continue;
+			}
+
+			$old_value = isset( $old[ $key ] ) ? $old[ $key ] : '';
+			$new[ $key ] = is_array( $new[ $key ] ) || is_array( $old_value )
+				? $this->sanitize_attachment_list( $new[ $key ], $old_value )
+				: $this->sanitize_attachment_field( $new[ $key ], $old_value, true );
+		}
+
+		return $new;
+	}
+
 	/** Số mảnh tối đa của 1 lần upload chia nhỏ: JS chia mảnh 2MB nên 2000 mảnh ~ 4GB. */
 	const CHUNK_MAX_TOTAL = 2000;
 

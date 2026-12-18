@@ -1014,6 +1014,9 @@ class HV_Architecture_Module extends \HomeViet\Modules\View_Module
 			'file10' => $architecture_file10,
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_data = $this->guard_item_attachments($new_data, $architecture_data, [], ['file1', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'file9', 'file10']);
+
 		$data[$architecture] = $new_data;
 
 		$this->set_data( $aproject, $data );

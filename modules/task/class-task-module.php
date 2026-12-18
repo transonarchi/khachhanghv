@@ -885,6 +885,9 @@ class HV_Task_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($task_file_id!=0)?$task_file_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_task_data = $this->guard_item_attachments($new_task_data, $task_data, ['file_id'], ['images']);
+
 		if($new_task_data['file_id']=='' || $new_task_data['file_id']==0) {
 			if(isset($task_data['file_id']) && $task_data['file_id']) wp_delete_attachment($task_data['file_id'], true);
 		}

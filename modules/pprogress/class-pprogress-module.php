@@ -228,6 +228,9 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 			'images' => $pprogress_images,
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_pprogress_data = $this->guard_item_attachments($new_pprogress_data, $pprogress_data, ['file_id'], ['images']);
+
 		if($new_pprogress_data['file_id']=='' || $new_pprogress_data['file_id']==0) {
 			if(isset($pprogress_data['file_id']) && $pprogress_data['file_id']) wp_delete_attachment($pprogress_data['file_id'], true);
 		}

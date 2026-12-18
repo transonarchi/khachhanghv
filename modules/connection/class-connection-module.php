@@ -764,6 +764,9 @@ class HV_Connection_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($connection_file_id!=0)?$connection_file_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_connection_data = $this->guard_item_attachments($new_connection_data, $connection_data, ['file_id'], ['file1', 'file2', 'file3', 'file4', 'file5', 'images']);
+
 		if($new_connection_data['file_id']=='' || $new_connection_data['file_id']==0) {
 			if(isset($connection_data['file_id']) && $connection_data['file_id']) wp_delete_attachment($connection_data['file_id'], true);
 		}

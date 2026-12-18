@@ -629,6 +629,9 @@ class HV_Espec_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($espec_file_id!=0)?$espec_file_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_espec_data = $this->guard_item_attachments($new_espec_data, $espec_data, ['file_id'], ['images']);
+
 		if($new_espec_data['file_id']=='' || $new_espec_data['file_id']==0) {
 			if(isset($espec_data['file_id']) && $espec_data['file_id']) wp_delete_attachment($espec_data['file_id'], true);
 		}

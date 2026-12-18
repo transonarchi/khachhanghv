@@ -430,6 +430,9 @@ class HV_Hotel_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($hotel_file_id!=0)?$hotel_file_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_hotel_data = $this->guard_item_attachments($new_hotel_data, $hotel_data, ['file_id'], ['images']);
+
 		if($new_hotel_data['file_id']=='' || $new_hotel_data['file_id']==0) {
 			if(isset($hotel_data['file_id']) && $hotel_data['file_id']) wp_delete_attachment($hotel_data['file_id'], true);
 		}

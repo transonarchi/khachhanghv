@@ -640,6 +640,9 @@ class HV_Bidconstruction_Module extends \HomeViet\Modules\View_Module
 			'contract' => $bidconstruction_contract,
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_bidconstruction_data = $this->guard_item_attachments($new_bidconstruction_data, $bidconstruction_data, ['file_id'], ['file1', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'file9', 'file10', 'contract']);
+
 		if($new_bidconstruction_data['file_id']=='' || $new_bidconstruction_data['file_id']==0) {
 			if(isset($bidconstruction_data['file_id']) && $bidconstruction_data['file_id']) wp_delete_attachment($bidconstruction_data['file_id'], true);
 		}

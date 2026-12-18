@@ -421,6 +421,9 @@ class HV_Concept_Module extends \HomeViet\Modules\View_Module
 			'images' => $images,
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_concept_data = $this->guard_item_attachments($new_concept_data, $concept_data, ['file_id'], ['images']);
+
 		if($new_concept_data['file_id']=='' || $new_concept_data['file_id']==0) {
 			if(isset($concept_data['file_id']) && $concept_data['file_id']) wp_delete_attachment($concept_data['file_id'], true);
 		}

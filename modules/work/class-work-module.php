@@ -211,6 +211,9 @@ class HV_Work_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($work_file_id!=0)?$work_file_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_work_data = $this->guard_item_attachments($new_work_data, $work_data, ['file_id'], []);
+
 		if($new_work_data['file_id']=='' || $new_work_data['file_id']==0) {
 			if(isset($work_data['file_id']) && $work_data['file_id']) wp_delete_attachment($work_data['file_id'], true);
 		}

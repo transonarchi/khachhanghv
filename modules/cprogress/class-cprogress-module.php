@@ -719,6 +719,9 @@ class HV_Cprogress_Module extends \HomeViet\Modules\View_Module
 			'attachment_id' => ($cprogress_attachment_id!=0)?$cprogress_attachment_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_cprogress_data = $this->guard_item_attachments($new_cprogress_data, $cprogress_data, ['attachment_id'], []);
+
 		if($new_cprogress_data['attachment_id']=='' || $new_cprogress_data['attachment_id']==0) {
 			if(isset($cprogress_data['attachment_id']) && $cprogress_data['attachment_id']) wp_delete_attachment($cprogress_data['attachment_id'], true);
 		}

@@ -887,6 +887,9 @@ class HV_Cpricing_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($cpricing_file_id!=0)?$cpricing_file_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_cpricing_data = $this->guard_item_attachments($new_cpricing_data, $cpricing_data, ['file_id'], ['images']);
+
 		if($new_cpricing_data['file_id']=='' || $new_cpricing_data['file_id']==0) {
 			if(isset($cpricing_data['file_id']) && $cpricing_data['file_id']) wp_delete_attachment($cpricing_data['file_id'], true);
 		}

@@ -184,6 +184,9 @@ class HV_Event_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($event_file_id!=0)?$event_file_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_event_data = $this->guard_item_attachments($new_event_data, $event_data, ['file_id'], []);
+
 		if($new_event_data['file_id']=='' || $new_event_data['file_id']==0) {
 			if(isset($event_data['file_id']) && $event_data['file_id']) wp_delete_attachment($event_data['file_id'], true);
 		}

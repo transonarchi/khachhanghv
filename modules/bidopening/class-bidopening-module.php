@@ -195,6 +195,9 @@ class HV_Bidopening_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($bidopening_file_id!=0)?$bidopening_file_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_bidopening_data = $this->guard_item_attachments($new_bidopening_data, $bidopening_data, ['file_id'], ['images']);
+
 		if($new_bidopening_data['file_id']=='' || $new_bidopening_data['file_id']==0) {
 			if(isset($bidopening_data['file_id']) && $bidopening_data['file_id']) wp_delete_attachment($bidopening_data['file_id'], true);
 		}
