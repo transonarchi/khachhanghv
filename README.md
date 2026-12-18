@@ -66,6 +66,8 @@ modules/
   <module thuộc nhóm>/         chỉ có module.php: return new HV_<Nhóm>_Family_Module('<slug>', [...]);
   <các module còn lại>/        module.php (cấu hình), class-<slug>-module.php (nghiệp vụ),
                                views/view.php, static/css, static/js (nếu không dùng mẫu chung)
+  pprogress/ + xuonggo/        lớp, view, JS nằm ở pprogress/ và được tham số hóa theo slug; xuonggo/ chỉ có module.php:
+                               return new HV_Pprogress_Module('xuonggo', [...]);  (dùng chung khách hàng ppcustomer)
 ```
 
 **Sửa một chức năng:** mở `modules/<slug>/module.php` để biết module thuộc kiểu nào:
@@ -182,6 +184,15 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.17.0 – Module Xưởng gỗ (dùng chung khách hàng với Thi công đồ gỗ)
+- Thêm module **Xưởng gỗ** (`xuonggo`), giống Thi công đồ gỗ: post type `xuonggo`, taxonomy nhóm `xuonggo_cat` (phân cấp), quyền `read_xuonggos`/`edit_xuonggos`, option admin `posts/xuonggo.php` (box `xuonggo`, các khóa con giữ nguyên không tiền tố như pprogress vì lớp dùng chung đọc đúng các khóa này), menu header "XƯỞNG GỖ" (menu con là danh sách khách hàng, bật trong "Sắp xếp menu"), template trang "Xưởng gỗ" (`xuonggo.php`).
+- **Dùng chung danh sách khách hàng với Thi công đồ gỗ**: taxonomy `ppcustomer` gắn thêm post type `xuonggo`, tham số trang `?ppc=<term_id>`, biến `current_ppcustomer`, menu con liệt kê các term `ppcustomer`. Không có `xgcustomer`/`?xgc=`. Hệ quả: xóa một khách ở Khách hàng đồ gỗ thì mất luôn dữ liệu Xưởng gỗ của khách đó.
+- **Term meta tách theo module** (lấy khóa theo slug): pprogress giữ nguyên `pprogress`, `pprogress_show`, `pprogress_removed`; xuonggo ghi `xuonggo`, `xuonggo_show`, `xuonggo_removed` trên cùng term khách nên không đọc/ghi đè dữ liệu của nhau. Link tùy ý và nút 1..5 (`_hv_links`, `_hv_applied`) vốn theo `[post_id => ...]`, ID bài khác nhau nên không đè nhau.
+- **Quyền khách hàng**: WordPress chỉ cho 1 quyền cho mỗi thao tác taxonomy nên `ppcustomer` giữ `manage/edit/delete/assign_terms` = `edit_pprogresss` (thêm/sửa/xóa khách chỉ người có quyền Thi công đồ gỗ hoặc quản trị). Người chỉ có quyền Xưởng gỗ vẫn xem được danh sách khách ở menu và trang (không cần quyền taxonomy: danh sách đọc thẳng, bài `xuonggo` không gắn term vào khách mà lưu theo term meta), bật/tắt, sửa nhanh... theo `edit_xuonggos`; box chọn khách ở màn hình sửa bài bị ẩn. Trang Xưởng gỗ chỉ hiện bài `xuonggo`, không lẫn bài `pprogress`.
+- `HV_Pprogress_Module` tham số hóa theo slug (khóa term meta, tên tham số REST phần tử, tên trường form, id/class HTML, modal); view đọc `slug()`, `post_type()`, `taxonomy()`, `can_edit()` của module; JS dùng chung file `modules/pprogress/static/js/scripts.js` (pprogress nạp file như cũ, xuonggo thay "pprogress" bằng slug rồi in inline). Giao diện, REST, tên trường và dữ liệu của Thi công đồ gỗ giữ nguyên (chỉ khác: link "Sửa chi tiết" qua `esc_url`; route `update`, `chunk-upload`, `attachment-delete` thêm kiểm tra `arg_id()` cho `ppcustomer` và ID phần tử; ID in ra form qua `absint`).
+- Bảo mật: mọi route Xưởng gỗ qua `$this->route()` (cần đăng nhập + `manage_options` hoặc `edit_xuonggos`, kèm nonce `wp_rest`); xóa tệp theo cơ chế PR #8 (`attachment_in_item`, `maybe_delete_attachment`/`can_delete_attachment`, `guard_item_attachments`); ô "Tiêu đề ảnh thumbnail" ở admin Xưởng gỗ có nonce.
+- Code: `modules/pprogress/class-pprogress-module.php`, `modules/pprogress/views/view.php`, `modules/xuonggo/module.php`, `inc/class-custom-types.php`, `inc/class-header.php` (`xuonggo_menu`), `inc/admin/class-admin-xuonggo.php`, `inc/admin/class-admin-xuonggo_cat.php`, `framework-customizations/theme/options/posts/xuonggo.php`.
 
 ### 4.16.0 – Tăng tốc: nạp media/editor có điều kiện, cache, sắp xếp nhẹ, siết loopback
 - `wp_enqueue_media()` + `wp_enqueue_editor()` chỉ chạy ở trang module mà người dùng được sửa (cap_edit hoặc `manage_options`); front-page, single, trang thường và người chỉ xem không còn nạp TinyMCE/media. Modal "Ghi chú quyền" (có `wp_editor`) chỉ in cho quản trị ở trang module.

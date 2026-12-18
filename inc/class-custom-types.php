@@ -687,6 +687,44 @@ class Custom_Types {
 			),
 		]);
 
+		// XƯỞNG GỖ (module xuonggo, dùng chung lớp với THI CÔNG ĐỒ GỖ)
+		register_post_type('xuonggo', [
+			'labels'              => [
+				'name'               => 'Xưởng gỗ',
+				'singular_name'      => 'Xưởng gỗ',
+				'add_new'            => 'Thêm mới Xưởng gỗ',
+				'add_new_item'       => 'Thêm mới Xưởng gỗ',
+				'edit_item'          => 'Sửa Xưởng gỗ',
+				'new_item'           => 'Xưởng gỗ mới',
+				'view_item'          => 'Xem Xưởng gỗ',
+				'search_items'       => 'Tìm Xưởng gỗ',
+				'not_found'          => 'Không có Xưởng gỗ nào',
+				'not_found_in_trash' => 'Không có Xưởng gỗ nào trong Thùng rác',
+				'parent_item_colon'  => 'Xưởng gỗ cấp trên:',
+				'menu_name'          => 'Xưởng gỗ',
+			],
+			'hierarchical'        => false,
+			'public'              => true,
+			'show_ui'             => true,
+			'show_in_menu'        => true,
+			'show_in_admin_bar'   => true,
+			'menu_position'       => 2,
+			'menu_icon'           => 'dashicons-hammer',
+			'show_in_nav_menus'   => false,
+			'publicly_queryable'  => false, // ẩn bài viết ở front-end
+			'exclude_from_search' => true, // loại khỏi kết quả tìm kiếm
+			'has_archive'         => false,
+			'query_var'           => true,
+			'can_export'          => true,
+			'rewrite'             => false,
+			'capability_type'     => ['xuonggo', 'xuonggos'],
+			'map_meta_cap'     => true,
+			'supports'            => array(
+				'title',
+				'thumbnail',
+			),
+		]);
+
 		// Thiết kế 2
 		register_post_type('document', [
 			'labels'              => [
@@ -3527,8 +3565,40 @@ class Custom_Types {
 			'show_tagcloud' => false,
 		]);
 
+		// Nhóm của XƯỞNG GỖ
+		register_taxonomy('xuonggo_cat', 'xuonggo', [
+			'hierarchical'      => true,
+			'labels'            => [
+				'name'              => 'Nhóm Xưởng gỗ',
+				'singular_name'     => 'Nhóm Xưởng gỗ',
+				'search_items'      => 'Tìm Nhóm Xưởng gỗ',
+				'all_items'         => 'Tất cả Nhóm Xưởng gỗ',
+				'edit_item'         => 'Sửa Nhóm Xưởng gỗ',
+				'update_item'       => 'Cập nhật Nhóm Xưởng gỗ',
+				'add_new_item'      => 'Thêm Nhóm Xưởng gỗ mới',
+				'new_item_name'     => 'Nhóm Xưởng gỗ mới',
+				'menu_name'         => 'Nhóm Xưởng gỗ',
+			],
+			'show_ui'           => true,
+			'show_admin_column' => false,
+			'query_var'         => false,
+			'rewrite'           => false,
+			'capabilities'      => [
+				'manage_terms' => 'edit_xuonggos',
+				'edit_terms'   => 'edit_xuonggos',
+				'delete_terms' => 'edit_xuonggos',
+				'assign_terms' => 'edit_xuonggos',
+			],
+			'public' => false,
+			'show_in_menu' => true,
+			'show_in_nav_menus' => false,
+			'show_tagcloud' => false,
+		]);
+
 		// Add new taxonomy, make it hierarchical (like categories)
-		register_taxonomy('ppcustomer', 'pprogress', [
+		// Khách hàng dùng chung của THI CÔNG ĐỒ GỖ và XƯỞNG GỖ: quản lý term (thêm/sửa/xóa/gán) giữ quyền edit_pprogresss
+		// (WordPress chỉ cho 1 quyền cho mỗi thao tác); xuonggo chỉ đọc danh sách khách, không gắn term vào bài. Xem README 4.17.0.
+		register_taxonomy('ppcustomer', ['pprogress', 'xuonggo'], [
 			'hierarchical'      => false,
 			'labels'            => [
 				'name'              => 'Khách hàng đồ gỗ',

@@ -83,6 +83,10 @@ final class Custome_Taxonomy_Order_Ne {
 			$cap = 'edit_pprogresss';
 			return $cap;
 		});
+		add_filter('customtaxorder_custom_cap_xuonggo_cat', function($cap){
+			$cap = 'edit_xuonggos';
+			return $cap;
+		});
 
 		add_filter('customtaxorder_custom_cap_document_cat', function($cap){
 			$cap = 'edit_documents';
