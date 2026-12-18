@@ -18,13 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Admin_Post_Types {
 
 	/**
-	 * [khachhanghv] xuonggo giữ nguyên cách cũ: in bằng esc_textarea và unslash 2 lần khi lưu (lỗi vụn A3/A5, sửa ở PR riêng).
-	 */
-	const LEGACY_SLUG = 'xuonggo';
-
-	/**
 	 * Khóa `extra` của bảng => [ file trong inc/admin/, lớp ]. duplicate_web_fb tạo 1 đối tượng cho MỖI post type khai báo nó
-	 * (3 module Ảnh => `admin_notices` gắn 3 lần, `?duplicate=1` in 3 thông báo như cũ: lỗi vụn A3 chờ PR riêng).
+	 * (`admin_notices` chỉ in thông báo cho post type đang mở, xem Admin_Duplicate_Web_Fb).
 	 */
 	const EXTRAS = [
 		'duplicate_web_fb' => [ 'class-admin-duplicate-web-fb.php', 'Admin_Duplicate_Web_Fb' ],
@@ -273,7 +268,7 @@ class Admin_Post_Types {
 		$slug = $post->post_type;
 		wp_nonce_field( $slug.'_thumbnail_title', $slug.'_thumbnail_title_nonce', false );
 		$thumbnail_title = get_post_meta( $post->ID, '_thumbnail_title', true );
-		$thumbnail_title = ($slug==self::LEGACY_SLUG) ? esc_textarea($thumbnail_title) : esc_attr($thumbnail_title);
+		$thumbnail_title = esc_textarea($thumbnail_title);
 		?>
 		<p><strong>TIÊU ĐỀ ẢNH THUMBNAIL</strong><textarea name="thumbnail_title" rows="3" class="large-text code" style="width: 100%;"><?=$thumbnail_title?></textarea><br><i>Sẽ hiển thị thay thế khi không có ảnh thumbnail</i></p>
 		<?php
@@ -302,18 +297,15 @@ class Admin_Post_Types {
 			return;
 		}
 
-		$thumbnail_title = sanitize_textarea_field( wp_unslash( $_POST['thumbnail_title'] ) );
-		if($slug!=self::LEGACY_SLUG) {
-			// update_post_meta tự unslash: slash lại để lưu đúng chuỗi người dùng nhập (kể cả dấu \)
-			$thumbnail_title = wp_slash( $thumbnail_title );
-		}
-		update_post_meta( $post_id, '_thumbnail_title', $thumbnail_title );
+		// update_post_meta tự unslash: slash lại để lưu đúng chuỗi người dùng nhập (kể cả dấu \)
+		update_post_meta( $post_id, '_thumbnail_title', wp_slash( sanitize_textarea_field( wp_unslash( $_POST['thumbnail_title'] ) ) ) );
 	}
 
 	/**
 	 * Có ô nonce riêng thì phải đúng; không có thì chấp nhận nonce lõi của form sửa bài (tab mở từ trước khi có ô nonce riêng).
+	 * Dùng chung cho các hàm lưu riêng của module (Admin_Duplicate_Web_Fb, Admin_Recruitments).
 	 */
-	private static function verify_nonce($slug, $post_id) {
+	public static function verify_nonce($slug, $post_id) {
 		$field = $slug.'_thumbnail_title_nonce';
 		if(isset($_POST[$field])) {
 			return (bool) wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[$field] ) ), $slug.'_thumbnail_title' );

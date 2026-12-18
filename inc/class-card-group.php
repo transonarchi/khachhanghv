@@ -415,7 +415,8 @@ abstract class Card_Group {
 			return;
 		}
 
-		update_post_meta( $post_id, '_thumbnail_title', sanitize_textarea_field( wp_unslash( $_POST['thumbnail_title'] ) ) );
+		// update_post_meta tự unslash: slash lại để lưu đúng chuỗi người dùng nhập (kể cả dấu \)
+		update_post_meta( $post_id, '_thumbnail_title', wp_slash( sanitize_textarea_field( wp_unslash( $_POST['thumbnail_title'] ) ) ) );
 	}
 
 	/**
