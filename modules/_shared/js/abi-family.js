@@ -3,17 +3,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 	
 	jQuery(function($){
 
-		$(document).on('click', '.ispec-attachment-delete', function(e){
+		$(document).on('click', '.__SLUG__-attachment-delete', function(e){
 			let $button = $(this),
 				option = $button.data('option'),
-				istyle = parseInt($button.data('istyle')),
-				ispec = parseInt($button.data('ispec')),
+				__CTXP__ = parseInt($button.data('__CTXP__')),
+				__SLUG__ = parseInt($button.data('__SLUG__')),
 				attachment = parseInt($button.data('attachment')),
 				basename = $button.data('basename');
 
 			if(confirm('Xóa file "'+basename+'"?')) {
 				$button.prop('disabled', true);
-				fetch(API.root+"/v1/ispec/attachment-delete", {
+				fetch(API.root+"/v1/__SLUG__/attachment-delete", {
 					method: "DELETE",
 					headers: {
 						"Content-Type": "application/json",
@@ -21,14 +21,14 @@ document.addEventListener('DOMContentLoaded', function(e){
 					},
 					body: JSON.stringify({
 						option: option,
-						istyle: istyle,
-						ispec: ispec,
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__,
 						attachment: attachment
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
-					get_ispec_info(istyle, ispec, false);
+					get___SLUG___info(__CTXP__, __SLUG____INFO_ARGS__);
 					$('.attachment-wrap-'+attachment).remove();
 					$button.remove();
 				})
@@ -43,19 +43,19 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('#ispec-data').on('show.bs.modal', function (event) {
+		$('#__SLUG__-data').on('show.bs.modal', function (event) {
 			let $modal = $(this),
 				$button = $(event.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,ispec = $button.data('ispec')
-				,ispec_title = $button.data('ispec-title')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
-			$('#ispec-data-label').text(ispec_title);
+			$('#__SLUG__-data-label').text(__SLUG___title);
 			$button.prop('disabled', true);
 
-			const url = buildGetUrl(API.root+"/v1/ispec/data", {
-				id: ispec
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/data", {
+				id: __SLUG__
 			});
 
 			fetch(url, {
@@ -66,9 +66,11 @@ document.addEventListener('DOMContentLoaded', function(e){
 				}
 			})
 			.then(HV.parseResponse)
+			// 2. .then() thứ hai: Nhận dữ liệu sạch sau khi parse thành công
 			.then(response => {
 				$body.html(response.data.html);
 			})
+			// 3. .catch(): Trạm xử lý lỗi tập trung
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
 				HV.showError(error, function (msg) { $body.html(msg); }, true);
@@ -80,10 +82,10 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			$('#ispec-data-label').text('');
+			$('#__SLUG__-data-label').text('');
 			$body.html('Đang tải...');
 		});
-		
+
 		function upload_images_sortable($wrap) {
 			$wrap.sortable({
 				placeholder: "border m-1 ui-state-highlight"
@@ -98,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 
 			lightbox = new PhotoSwipeLightbox({
-				gallery: '.ispec-images',
+				gallery: '.__SLUG__-images',
 				children: 'a',
 				pswpModule: PhotoSwipe
 			});
@@ -180,25 +182,25 @@ document.addEventListener('DOMContentLoaded', function(e){
 			$(this).closest('.upload_image').remove();
 		});
 
-		// ispec
+		// __SLUG__
 		let uploadId = '';
 		let upload_controller = null;
 
-		$('#edit-ispec').on('show.bs.modal', function (event) {
+		$('#edit-__SLUG__').on('show.bs.modal', function (event) {
 			let $modal = $(this),
 				$button = $(event.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,istyle = $button.data('istyle')
-				,ispec = $button.data('ispec')
-				,ispec_title = $button.data('ispec-title')
+				,__CTXP__ = $button.data('__CTXP__')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
-			$('#edit-ispec-label').text(ispec_title);
+			$('#edit-__SLUG__-label').text(__SLUG___title);
 			$button.prop('disabled', true);
 
-			const url = buildGetUrl(API.root+"/v1/ispec/edit-form", {
-				istyle:istyle,
-				ispec:ispec
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/edit-form", {
+				__CTXP__:__CTXP__,
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -212,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			.then(response => {
 				$body.html(response.data.form);
 				// Khởi tạo lại TinyMCE
-				wp.editor.initialize("ispec_content", JSON.parse($('#ispec_content_settings').val()));
+				wp.editor.initialize("__SLUG___content", JSON.parse($('#__SLUG___content_settings').val()));
 			})
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
@@ -225,20 +227,20 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			wp.editor.remove('ispec_content');
+			wp.editor.remove('__SLUG___content');
 
-			$('#edit-ispec-label').text('');
-			$body.text('');
+			$('#edit-__SLUG__-label').text('');
+			$body.html('');
 
 			if(upload_controller) {
 				upload_controller.abort();
 			}
 		});
 
-		function get_ispec_info(istyle, ispec, save=true) {
-			const url = buildGetUrl(API.root+"/v1/ispec/get-info", {
-				istyle:istyle,
-				ispec:ispec
+		function get___SLUG___info(__CTXP__, __SLUG__, save=true) {
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/get-info", {
+				__CTXP__:__CTXP__,
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -250,25 +252,25 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				$('.ispec-'+ispec+' .ispec-content').html(response.data['content']);
-				$('.ispec-'+ispec+' .ispec-info').html(response.data['info']);
-				$('.ispec-'+ispec+' .zalo-link').html(response.data['zalo']);
-				$('.ispec-'+ispec+' .file-download').html(response.data['file']);
-				$('.ispec-'+ispec+' .ispec-proc1').html(response.data['proc1']);
-				$('.ispec-'+ispec+' .ispec-proc2').html(response.data['proc2']);
-				$('.ispec-'+ispec+' .ispec-proc3').html(response.data['proc3']);
-				$('.ispec-'+ispec+' .ispec-proc4').html(response.data['proc4']);
-				$('.ispec-'+ispec+' .ispec-media').html(response.data['url0']);
-				$('.ispec-'+ispec+' .ispec-images').html(response.data['images']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content').html(response.data['content']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-info').html(response.data['info']);
+				$('.__SLUG__-'+__SLUG__+' .zalo-link').html(response.data['zalo']);
+				$('.__SLUG__-'+__SLUG__+' .file-download').html(response.data['file']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc1').html(response.data['proc1']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc2').html(response.data['proc2']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc3').html(response.data['proc3']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc4').html(response.data['proc4']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-media').html(response.data['url0']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-images').html(response.data['images']);
 
 				if(response.data['images']!='') {
-					$('.ispec-'+ispec+' .ispec-images').addClass('z-2');
+					$('.__SLUG__-'+__SLUG__+' .__SLUG__-images').addClass('z-2');
 				} else {
-					$('.ispec-'+ispec+' .ispec-images').removeClass('z-2');
+					$('.__SLUG__-'+__SLUG__+' .__SLUG__-images').removeClass('z-2');
 				}
-				
+
 				// ✅ Sau khi nội dung được thêm vào DOM, khởi tạo popover mới
-				$('.ispec-'+ispec+' .ispec-content [data-bs-toggle="popover"]').each(function() {
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content [data-bs-toggle="popover"]').each(function() {
 					new bootstrap.Popover(this, {
 						html: true,
 						sanitize: false, // ⚠️ Bắt buộc tắt sanitize ở đây
@@ -276,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				});
 				
 				if(save) {
-					$('#edit-ispec .btn-close').trigger('click');
+					$('#edit-__SLUG__ .btn-close').trigger('click');
 				}
 
 				initLightbox();
@@ -288,17 +290,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		}
 
-		$(document).on('submit', '#frm-edit-ispec', function(e){
+		$(document).on('submit', '#frm-edit-__SLUG__', function(e){
 			e.preventDefault();
 			let $form = $(this)
 				,formData = new FormData($form[0])
 				,$button = $form.find('[type="submit"]')
-				,$response = $('#edit-ispec-response')
+				,$response = $('#edit-__SLUG__-response')
 				;
 			$button.prop('disabled', true);
 			$response.html('<p class="text-info">Đang xử lý...</p>');
 
-			fetch(API.root+"/v1/ispec/update", {
+			fetch(API.root+"/v1/__SLUG__/update", {
 				method: "POST",
 				headers: {
 					"X-WP-Nonce": API.nonce
@@ -307,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				get_ispec_info(formData.get('istyle'), formData.get('ispec'));
+				get___SLUG___info(formData.get('__CTXP__'), formData.get('__SLUG__'));
 				$response.html(response.data.msg);
 			})
 			.catch(error => {
@@ -320,20 +322,20 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		});
 
-		$(document).on('click', '#ispec_remove_file', function(e){
+		$(document).on('click', '#__SLUG___remove_file', function(e){
 			e.preventDefault();
 			let $this = $(this), $wrap = $this.closest('.input-group');
-			$('#ispec_file_id').val('');
+			$('#__SLUG___file_id').val('');
 			$this.prop('disabled', true);
 			$wrap.find('.form-control').html('');
 		});
 
-		$(document).on('input', '#ispec_file', function() {
+		$(document).on('input', '#__SLUG___file', function() {
 			let $input = $(this), $form = $input.closest('form'), files = $input.prop('files');
-			$input.closest('[for="ispec_file"]').find('.form-control').text($input.val().split('\\').pop());
+			$input.closest('[for="__SLUG___file"]').find('.form-control').text($input.val().split('\\').pop());
 			
-			let istyle = $form.find('#istyle').val(),
-				ispec = $form.find('#ispec').val(),
+			let __CTXP__ = $form.find('#__CTXP__').val(),
+				__SLUG__ = $form.find('#__SLUG__').val(),
 				$uploaded = $form.find('#attachment-uploaded'),
 				$uploaded_error = $form.find('#attachment-uploaded-error'),
 				$upload_bar = $form.find('#attachment-upload-bar');
@@ -351,7 +353,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				$upload_bar.addClass('d-none').removeClass('d-flex');
 				
 				$input.prop('files', new DataTransfer().files);
-				$input.closest('[for="ispec_file"]').find('.form-control').text('');
+				$input.closest('[for="__SLUG___file"]').find('.form-control').text('');
 
 			});
 
@@ -387,15 +389,15 @@ document.addEventListener('DOMContentLoaded', function(e){
 					formData.append('fileName', file.name);
 					formData.append('chunkIndex', chunkIndex);
 					formData.append('totalChunks', totalChunks);
-					formData.append('istyle', istyle);
-					formData.append('ispec', ispec);
+					formData.append('__CTXP__', __CTXP__);
+					formData.append('__SLUG__', __SLUG__);
 
 					if (upload_controller) {
 						upload_controller.abort();
 					}
 					upload_controller = new AbortController();
 
-					fetch(API.root+"/v1/ispec/chunk_upload", {
+					fetch(API.root+"/v1/__SLUG__/chunk_upload", {
 						method: "POST",
 						signal: upload_controller.signal,
 						headers: {
@@ -422,17 +424,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 						uploadNext(uploadedChunks);
 
 						if(response.data.completed) {
-							$uploaded.find('#ispec_file_id').val(response.data.file_id);
-							$uploaded.find('#ispec_remove_file').prop('disabled', false);
+							$uploaded.find('#__SLUG___file_id').val(response.data.file_id);
+							$uploaded.find('#__SLUG___remove_file').prop('disabled', false);
 							$uploaded.find('.form-control').text(response.data.filename);
 
-							get_ispec_info(istyle, ispec, false);
+							get___SLUG___info(__CTXP__, __SLUG__, false);
 
 							setTimeout(function(){
 								$uploaded.removeClass('d-none');
 								$upload_bar.addClass('d-none').removeClass('d-flex');
 								$input.prop('files', new DataTransfer().files);
-								$input.closest('[for="ispec_file"]').find('.form-control').text('');
+								$input.closest('[for="__SLUG___file"]').find('.form-control').text('');
 							},1000);
 						} else if (chunkIndex == totalChunks) {
 							$uploaded_error.html(response.data.msg);
@@ -445,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				}
 
 				// Gọi để kiểm tra chunk đã upload (resume)
-				fetch(API.root+"/v1/ispec/check_uploaded_chunks", {
+				fetch(API.root+"/v1/__SLUG__/check_uploaded_chunks", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
@@ -475,32 +477,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.ispec-show').on('click', function(e){
+		$('.__SLUG__-show').on('click', function(e){
 			let $this = $(this),
-				istyle = $this.data('istyle'),
-				ispec = $this.data('ispec'),
-				ispec_title = $this.data('ispecTitle'),
-				$ispec = $('.ispec-item-'+ispec);
+				__CTXP__ = $this.data('__CTXP__'),
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $('.__SLUG__-item-'+__SLUG__);
 
-			if(confirm('Ẩn/Hiện "'+ispec_title+'" ?')) {
+			if(confirm('Ẩn/Hiện "'+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/ispec/toggle-show", {
+				fetch(API.root+"/v1/__SLUG__/toggle-show", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						istyle: istyle,
-						ispec: ispec
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					if(response.data.status===1) {
-						$ispec.addClass('active');
+						$__SLUG__.addClass('active');
 					} else if(response.data.status===-1) {
-						$ispec.removeClass('active');
+						$__SLUG__.removeClass('active');
 					}
 				})
 				.catch(error => {
@@ -514,32 +516,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.ispec-toggle').on('click', function(e){
+		$('.__SLUG__-toggle').on('click', function(e){
 			let $this = $(this),
-				istyle = $this.data('istyle'),
-				ispec = $this.data('ispec'),
-				ispec_title = $this.data('ispecTitle'),
-				$ispec = $('.ispec-item-'+ispec);
+				__CTXP__ = $this.data('__CTXP__'),
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $('.__SLUG__-item-'+__SLUG__);
 
-			if(confirm((($ispec.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+ispec_title+'" ?')) {
+			if(confirm((($__SLUG__.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/ispec/toggle", {
+				fetch(API.root+"/v1/__SLUG__/toggle", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						istyle: istyle,
-						ispec: ispec
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					if(response.data.status===1) {
-						$ispec.addClass('removed');
+						$__SLUG__.addClass('removed');
 					} else if(response.data.status===-1) {
-						$ispec.removeClass('removed');
+						$__SLUG__.removeClass('removed');
 					}
 				})
 				.catch(error => {
@@ -553,22 +555,22 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$(".ispec-sortable").each(function(){
+		$(".__SLUG__-sortable").each(function(){
 			let $sortable = $(this);
-			if($sortable.find('.ispec-item').length>1) {
+			if($sortable.find('.__SLUG__-item').length>1) {
 				$sortable.sortable({
 					zIndex: 1022,
-					handle: '.ispec-thumbnail',
+					handle: '.__SLUG__-thumbnail',
 					placeholder: "col-lg-3 col-md-6 mb-4 bg-secondary",
 					update: function( event, ui ) {
 						let $list = $(event.target),
-							$items = $list.find('.ispec-item'),
+							$items = $list.find('.__SLUG__-item'),
 							ids = [];
 						$.each($items, function(){
 							ids.push($(this).data('id'));
 						});
 
-						fetch(API.root+"/v1/ispec/sort", {
+						fetch(API.root+"/v1/__SLUG__/sort", {
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json",
@@ -578,20 +580,13 @@ document.addEventListener('DOMContentLoaded', function(e){
 								ids:ids
 							})
 						})
-						// 1. .then() đầu tiên: Kiểm tra phản hồi từ Server (HTTP Status)
 						.then(HV.parseResponse)
-						// 2. .then() thứ hai: Nhận dữ liệu sạch sau khi parse thành công
 						.then(response => {
 							//console.log(response);
 						})
-						// 3. .catch(): Trạm xử lý lỗi tập trung
 						.catch(error => {
 							// Phân phối xử lý dựa trên mã lỗi HTTP
 							HV.showError(error, function (msg) { console.log(msg); });
-						})
-						// 4. .finally(): Luôn luôn chạy bất kể thành công hay thất bại
-						.finally(() => {
-							
 						});
 					}
 				});
@@ -602,13 +597,13 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $button = $(this),
 				id = $button.data('id'),
 				direction = $button.data('direction'),
-				$ispec_items = $('.ispec-item-'+id);
+				$__SLUG___items = $('.__SLUG__-item-'+id);
 
-			$ispec_items.each(function(item) {
+			$__SLUG___items.each(function(item) {
 				let $item = $(this),
 					$btns = $item.find('.arrange-item'),
 					$items_wrap = $item.closest('.items'),
-					$items = $items_wrap.find('.ispec-item'),
+					$items = $items_wrap.find('.__SLUG__-item'),
 					ids = [];
 
 				$items.each(function(){
@@ -618,7 +613,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				$btns.prop('disabled', true);
 				$btns.removeClass('btn-warning').addClass('btn-secondary');
 				
-				fetch(API.root+"/v1/ispec/arrange-item", {
+				fetch(API.root+"/v1/__SLUG__/arrange-item", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",

@@ -51,14 +51,16 @@ modules/
   _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug,
                                __POST_TYPE__ bằng post type, in inline; family có token riêng, vd __CTXP__, khai báo ở
                                View_Module::template_tokens())
-  _shared/families/<nhóm>/     Lớp + view dùng chung cho nhóm module chép y nhau (chỉ khác slug):
+  _shared/families/<nhóm>/     Lớp + view dùng chung cho nhóm module chép y nhau (khác slug, và với family có khóa `family` thì khác
+                               thêm vài chi tiết khai báo trong `module.php`, xem FAMILY_DEFAULTS của lớp family):
                                dconstruction (dconstruction, dientuong, mande, structure, transandn,
                                isoarchitecture, isointerior, hsxp, fullarchitecture),
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
                                design (design, expert), documents (documents, collaboration),
                                cpricing (cpricing, task), architecture (architecture, interior),
-                               advert (advert, event, investment, billboard, work)
+                               advert (advert, event, investment, billboard, work),
+                               abi (abi, branch, espec, ispec)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ posting/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
@@ -187,6 +189,20 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.21.0 – Gom Quy cách, Cộng sự, SPEC Ngoại thất, SPEC Nội thất thành nhóm `abi` (Đợt 3, nhóm 5)
+- `abi`, `branch`, `espec`, `ispec` chuyển thành nhóm `modules/_shared/families/abi/` (lớp `HV_Abi_Family_Module` + `view.php`),
+  JS thành mẫu `modules/_shared/js/abi-family.js` (`__SLUG__`, `__CTXP__` = tên tham số ngữ cảnh `abi_type`/`company`/`estyle`/`istyle`, `__INFO_ARGS__` = đối số thêm khi gọi `get_<slug>_info` sau xóa tệp).
+  Mỗi module chỉ còn `module.php`; xóa `class-<slug>-module.php`, `views/`, `static/` riêng. CSS giữ nguyên (`abi-family.css`).
+- Chỉ gom, không đổi hành vi: slug/post type/taxonomy/quyền/option/template, route + tham số + response (kể cả thứ tự khóa JSON), term meta (`<slug>`, `_show`, `_removed`), HTML/class/id không đổi.
+  Giữ các vá bảo mật Đợt 1 (`attachment_in_item`, `guard_item_attachments`, `maybe_delete_attachment`, `receive_chunk`) và bản sửa `chunk_upload` của abi (`$data = get_data`).
+- Khác biệt giữa các module khai báo ở khóa `family` trong `module.php` (xem `HV_Abi_Family_Module::FAMILY_DEFAULTS`):
+  `context` (bắt buộc), `attachment_ctx_not_found`, `extra_fields` (abi, branch: thêm `address`, `phone` vào `$default`, form, lưu, info; espec, ispec không có nên term meta không đổi hình dạng),
+  `card_extra_fields`, `note_mode`, `content_formatter`, `info_media_class`, `info_media_host`, `card_media_class`, `form_right_class`, `images_skip_missing`, `chunk_args`, `delete_info_save`.
+  Khóa lạ trong `family` bị báo `_doing_it_wrong` (`check_family_keys()`).
+- Giữ nguyên lỗi có sẵn: L3 (abi: sau xóa tệp ở bảng dữ liệu gọi `get_abi_info` không truyền `false` nên đóng modal sửa nhanh; cấu hình `delete_info_save`), L6 (thẻ abi in class `bidopening-address`),
+  espec có `images` trong danh sách tùy chọn xóa tệp (4.15.1). Để PR chuẩn hóa riêng.
+- Code: `modules/_shared/families/abi/class-abi-family.php`, `view.php`, `modules/_shared/js/abi-family.js`, `modules/{abi,branch,espec,ispec}/module.php`.
 
 ### 4.20.0 – Gom Kinh doanh, Sự kiện, Đầu tư, Biển bảng, Nhân sự thành nhóm `advert` (Đợt 3, nhóm 4)
 - `advert`, `event`, `investment`, `billboard`, `work` chuyển thành nhóm `modules/_shared/families/advert/` (lớp `HV_Advert_Family_Module` + `view.php`),
