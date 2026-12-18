@@ -12,6 +12,7 @@ class Admin {
 
 		require_once THEME_DIR.'/inc/admin/class-admin-document.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-taxonomies.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-post-types.php';
 
 		require_once THEME_DIR.'/inc/admin/class-admin-collaboration.php';
 		

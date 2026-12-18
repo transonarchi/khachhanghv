@@ -1,8 +1,9 @@
 <?php
 /**
  * Bảng khai báo loại nội dung của theme: mỗi taxonomy/post type/menu một dòng.
- * Hiện có phần TAXONOMIES (màn hình admin của taxonomy, do Admin_Taxonomies đọc).
- * Các phần POST_TYPES, MENUS, CONTEXTS sẽ thêm ở các PR sau (Đợt 4).
+ * Hiện có phần TAXONOMIES (màn hình admin của taxonomy, do Admin_Taxonomies đọc) và POST_TYPES (danh sách post type có ô
+ * "Tiêu đề ảnh thumbnail", do Admin_Post_Types đọc).
+ * Các phần MENUS, CONTEXTS sẽ thêm ở các PR sau (Đợt 4).
  * Không phụ thuộc Unyson, nạp trước inc/admin/class-admin.php.
  */
 namespace HomeViet;
@@ -112,5 +113,22 @@ final class Type_Catalog {
 		'furniture_cat'        => [ 'kind' => 'count' ],
 		'mexterior_cat'        => [ 'kind' => 'count' ],
 		'mconstruction_cat'    => [ 'kind' => 'count' ],
+	];
+
+	/**
+	 * Post type có ô "Tiêu đề ảnh thumbnail" trên màn hình sửa bài (lưu ở post meta `_thumbnail_title`):
+	 * Admin_Post_Types in ô kèm nonce và lưu. Phần còn lại của màn hình admin post type nằm ở inc/admin/class-admin-<slug>.php.
+	 * Thêm module mới (post type mới): thêm slug vào đây, không phải viết ô/lưu riêng.
+	 */
+	const POST_TYPES = [
+		'document', 'collaboration', 'gzalo', 'contract', 'econstruction', 'dientuong', 'efurniture', 'cprovince',
+		'cpricing', 'media', 'plan', 'design', 'expert', 'work', 'advert', 'billboard', 'event', 'investment',
+		'contact', 'ispec', 'espec', 'cservice', 'video', 'concept', 'pprogress', 'xuonggo', 'branding', 'connection',
+		'advisory', 'hotel', 'branch', 'bidopening', 'abi', 'architecture', 'interior', 'bidfurniture',
+		'bidconstruction', 'group', 'taxation', 'knowledge', 'recruitment', 'business', 'zalo', 'facebook', 'tiktok',
+		'posting', 'google', 'website', 'notion', 'ts24k', 'supervision', 'data', 'task', 'idea', 'collection',
+		'cprogress', 'dprogress', 'dconstruction', 'structure', 'isoarchitecture', 'isointerior', 'hsxp',
+		'fullarchitecture', 'mande', 'transandn', 'regulation', 'cuong', 'ngoc', 'filming', 'exterior', 'furniture',
+		'mexterior', 'mconstruction',
 	];
 }

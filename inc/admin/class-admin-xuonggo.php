@@ -24,53 +24,12 @@ class Admin_Xuonggo {
 
 			add_filter( 'disable_months_dropdown', [$this, 'disable_months_dropdown'], 10, 2 );
 
-			add_action( 'edit_form_before_permalink', [$this, 'thumbnail_title_field'] );
-
-			if(unyson_exists()) {
-				add_action( 'fw_save_post_options', [$this, 'save_xuonggo_15'], 15, 2 );
-			} else {
-				add_action( 'save_post_xuonggo', [$this, 'save_xuonggo_15'], 15, 2 );
-			}
-		}
-
-	}
-
-	public function save_xuonggo_15($post_id, $post) {
-		if ($post->post_type!='xuonggo') return;
-
-		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
-
-		if ( wp_is_post_revision( $post_id ) ) {
-			return;
-		}
-
-		// nonce của ô "Tiêu đề ảnh thumbnail" (thumbnail_title_field)
-		if ( ! isset( $_POST['xuonggo_thumbnail_title_nonce'] )
-			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['xuonggo_thumbnail_title_nonce'] ) ), 'xuonggo_thumbnail_title' ) ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'edit_xuonggo', $post_id ) ) {
-			return;
-		}
-
-		if(isset($_POST['thumbnail_title'])) {
-			$thumbnail_title = sanitize_textarea_field( wp_unslash( $_POST['thumbnail_title'] ) );
-			update_post_meta( $post_id, '_thumbnail_title', $thumbnail_title );
 		}
 
 	}
 
 
-	public function thumbnail_title_field($post) {
-		if($post->post_type=='xuonggo') {
-			wp_nonce_field( 'xuonggo_thumbnail_title', 'xuonggo_thumbnail_title_nonce' );
-			$thumbnail_title = get_post_meta( $post->ID, '_thumbnail_title', true );
-			?>
-			<p><strong>TIÊU ĐỀ ẢNH THUMBNAIL</strong><textarea name="thumbnail_title" rows="3" class="large-text code" style="width: 100%;"><?=esc_textarea($thumbnail_title)?></textarea><br><i>Sẽ hiển thị thay thế khi không có ảnh thumbnail</i></p>
-			<?php
-		}
-	}
+
 
 	public function disable_months_dropdown($disabled, $post_type) {
 		if($post_type=='xuonggo') {
