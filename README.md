@@ -49,14 +49,15 @@ inc/modules/
 modules/
   _card/                       View, JS, CSS dùng chung cho mọi Card_Module
   _shared/css, _shared/js      CSS/JS mẫu cho các module giống hệt nhau (chuỗi __SLUG__ được thay bằng slug,
-                               __POST_TYPE__ bằng post type, in inline)
+                               __POST_TYPE__ bằng post type, in inline; family có token riêng, vd __CTXP__, khai báo ở
+                               View_Module::template_tokens())
   _shared/families/<nhóm>/     Lớp + view dùng chung cho nhóm module chép y nhau (chỉ khác slug):
                                dconstruction (dconstruction, dientuong, mande, structure, transandn,
                                isoarchitecture, isointerior, hsxp, fullarchitecture),
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
                                design (design, expert), documents (documents, collaboration),
-                               cpricing (cpricing, task)
+                               cpricing (cpricing, task), architecture (architecture, interior)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ posting/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
@@ -185,6 +186,16 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.19.0 – Gom HSKT và HSNT thành nhóm `architecture` (Đợt 3, nhóm 2)
+- `architecture` (HSKT) và `interior` (HSNT) chuyển thành nhóm `modules/_shared/families/architecture/` (lớp `HV_Architecture_Family_Module` + `view.php`),
+  JS thành mẫu `modules/_shared/js/architecture-family.js` (`__SLUG__`, `__CTXP__` = tên tham số ngữ cảnh `aproject`/`iproject`). Mỗi module chỉ còn `module.php`; xóa `class-<slug>-module.php`, `views/`, `static/` riêng.
+- `View_Module::shared_template()` nhận thêm token riêng của nhóm qua hook `template_tokens()` (mặc định `[]`, các nhóm cũ không đổi).
+- Chỉ gom, không đổi hành vi: slug/post type/taxonomy (`<slug>_cat`, `architecture_project`/`interior_project`)/quyền/option/template, route + tham số + response, term meta (`<slug>`, `_show`, `_removed`), HTML/class/id không đổi (chỉ khác khoảng trắng/xuống dòng).
+- Khác biệt giữa hai module khai báo ở khóa `family` trong `module.php` (mặc định = architecture, xem `HV_Architecture_Family_Module::FAMILY_DEFAULTS`):
+  `context` (global/param/taxonomy của dự án), `route_args_strict`, `url_sanitizer`, `content_formatter`, `editor_height`, `button_gap`, `urls_margin`, `phone_class`.
+- Giữ nguyên lỗi có sẵn L4 (interior: route `update` không khai báo args, link `url0..url10` lọc bằng `sanitize_text_field`) và L6 (interior in class `architecture-phone`), để PR chuẩn hóa riêng.
+- Code: `modules/_shared/families/architecture/class-architecture-family.php`, `view.php`, `inc/modules/class-view-module.php`, `modules/architecture/module.php`, `modules/interior/module.php`.
 
 ### 4.18.0 – Gom Nhà thầu và Công việc thành nhóm `cpricing` (thí điểm Đợt 3)
 - `cpricing` (Nhà thầu) và `task` (Công việc) chuyển thành nhóm `modules/_shared/families/cpricing/` (lớp `HV_Cpricing_Family_Module` + `view.php`),
