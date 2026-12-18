@@ -61,7 +61,8 @@ modules/
                                cpricing (cpricing, task), architecture (architecture, interior),
                                advert (advert, event, investment, billboard, work),
                                abi (abi, branch, espec, ispec),
-                               branding (branding, cservice)
+                               branding (branding, cservice),
+                               advisory (hotel, advisory)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ posting/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
@@ -190,6 +191,19 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.23.0 – Gom Khách sạn, QLDA thành nhóm `advisory` (Đợt 3, nhóm 7)
+- `hotel`, `advisory` chuyển thành nhóm `modules/_shared/families/advisory/` (lớp `HV_Advisory_Family_Module` + `view.php`),
+  JS thành mẫu `modules/_shared/js/advisory-family.js` (`__SLUG__`, `__CTXP__` = tên tham số ngữ cảnh `hotel_project`/`avproject`, `__LOAD_ERROR__` = khối xử lý lỗi khi mở modal sửa nhanh).
+  Mỗi module chỉ còn `module.php`; xóa `class-<slug>-module.php`, `views/`, `static/` riêng. CSS giữ nguyên (`advisory-family.css`). Lấy bản advisory (nhiều tính năng nhất) làm gốc.
+- Chỉ gom, không đổi hành vi: slug/post type/taxonomy/quyền/option/template, route + method + tham số + response (kể cả thứ tự khóa JSON), term meta (`<slug>`, `<slug>_show`, `<slug>_removed` ở mục ngữ cảnh), HTML/class/id không đổi.
+  Hàm `update_item`/`item_toggle`/`item_toggle_show`/`fetch_item_data` thay `update_<slug>`/`<slug>_toggle[_show]`/`fetch_<slug>_data` (chỉ dùng làm callback route).
+- Khác biệt khai báo ở khóa `family` trong `module.php` (xem `HV_Advisory_Family_Module::FAMILY_DEFAULTS`): `context` (bắt buộc: `global`/`param`/`taxonomy`, hotel `hotel_project`, advisory `avproject`),
+  `zalo_groups` (advisory có thêm "Link nhóm zalo 1..5" `zalo1..zalo5`: form sửa nhanh, bảng dữ liệu, khối nút "Zalo 1..5" trên thẻ và trong get-info, khóa trong term meta và route update; hotel không có và không nhận/không lưu),
+  `item_class_dup` (advisory: thẻ có class `<slug>-item-<id>` lặp 2 lần, giữ nguyên HTML cũ), `load_error` (`hv` advisory: lỗi mở modal sửa nhanh qua `HV.showError`; `inline` hotel: xử lý 401/403/404/rớt mạng tại chỗ, thông báo như cũ).
+  Khóa lạ bị báo `_doing_it_wrong` (`check_family_keys()`).
+- Khác biệt vụn còn lại: HTML/JSON chỉ khác CRLF→LF và vài khoảng trắng thừa trong form hotel (chỗ vòng zalo rỗng); JS advisory giống từng byte, hotel chỉ khác EOL ở khối `__LOAD_ERROR__`; `assets.version` giữ `0.1`, JS in inline nên không đổi version.
+- Code: `modules/_shared/families/advisory/class-advisory-family.php`, `view.php`, `modules/_shared/js/advisory-family.js`, `modules/{hotel,advisory}/module.php`.
 
 ### 4.22.0 – Gom Bộ thương hiệu, CSKH thành nhóm `branding` (Đợt 3, nhóm 6)
 - `branding`, `cservice` chuyển thành nhóm `modules/_shared/families/branding/` (lớp `HV_Branding_Family_Module` + `view.php`),
