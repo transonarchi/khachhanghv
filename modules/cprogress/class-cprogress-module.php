@@ -396,7 +396,10 @@ class HV_Cprogress_Module extends \HomeViet\Modules\View_Module
 	}
 
 	public function check_uploaded_chunks( \WP_REST_Request $request ) {
-		$uploadId = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('uploadId'));
+		$uploadId = $this->chunk_key($request->get_param('uploadId'));
+		if ($uploadId === '') {
+			return [];
+		}
 		$pattern = CHUNK_TEMP_DIR . $uploadId . '.part*';
 
 		$chunks = [];

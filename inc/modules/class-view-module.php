@@ -232,8 +232,12 @@ abstract class View_Module extends Module {
 	 * để trình duyệt tải tiếp phần còn thiếu khi upload bị gián đoạn.
 	 */
 	public function check_uploaded_chunks( \WP_REST_Request $request ) {
-		$upload_id = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $request->get_param( 'uploadId' ) );
+		$upload_id = $this->chunk_key( $request->get_param( 'uploadId' ) );
 		$chunks    = [];
+
+		if ( $upload_id === '' ) {
+			return $this->ok( [ 'chunks' => $chunks ] );
+		}
 
 		foreach ( (array) glob( CHUNK_TEMP_DIR . $upload_id . '.part*' ) as $file ) {
 			if ( preg_match( '/\.part(\d+)$/', $file, $m ) ) {
@@ -362,6 +366,25 @@ abstract class View_Module extends Module {
 		return absint( $value ) === $attachment_id;
 	}
 
+	/**
+	 * Khóa tên file tạm của 1 lần upload chia nhỏ: md5( u{ID người dùng}_{uploadId} ).
+	 * Có ID người dùng để mảnh của 2 người tải cùng tệp không trộn nhau; md5 để tên file luôn
+	 * ngắn (uploadId là base64 của tên tệp, tiếng Việt có thể dài quá 255 ký tự). '' nếu uploadId rỗng.
+	 * receive_chunk và check_uploaded_chunks (kể cả của cprogress) phải dùng chung hàm này.
+	 */
+	public function chunk_key( $raw_upload_id ) {
+		$clean = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $raw_upload_id );
+
+		return $clean === '' ? '' : md5( 'u' . get_current_user_id() . '_' . $clean );
+	}
+
+	/** Xóa mọi mảnh .part của 1 lần upload (khi thiếu mảnh/ghép lỗi để lần chọn lại tệp bắt đầu sạch). */
+	protected function discard_chunks( $upload_id ) {
+		foreach ( (array) glob( CHUNK_TEMP_DIR . $upload_id . '.part*' ) as $part ) {
+			@unlink( $part );
+		}
+	}
+
 	/** Số mảnh tối đa của 1 lần upload chia nhỏ: JS chia mảnh 2MB nên 2000 mảnh ~ 4GB. */
 	const CHUNK_MAX_TOTAL = 2000;
 
@@ -380,7 +403,7 @@ abstract class View_Module extends Module {
 	 *   - ['attach_id' => int|\WP_Error, 'file_name' => string]: đã ghép xong và sideload (attach_id là WP_Error nếu sideload lỗi)
 	 */
 	protected function receive_chunk( \WP_REST_Request $request, $post_parent = 0 ) {
-		$upload_id    = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $request->get_param( 'uploadId' ) );
+		$upload_id    = $this->chunk_key( $request->get_param( 'uploadId' ) );
 		$chunk_index  = intval( $request->get_param( 'chunkIndex' ) );
 		$total_chunks = intval( $request->get_param( 'totalChunks' ) );
 		$file_name    = sanitize_file_name( (string) $request->get_param( 'fileName' ) );
@@ -412,6 +435,7 @@ abstract class View_Module extends Module {
 		for ( $i = 0; $i < $total_chunks; $i++ ) {
 			$part = CHUNK_TEMP_DIR . $upload_id . '.part' . $i;
 			if ( ! is_file( $part ) ) {
+				$this->discard_chunks( $upload_id );
 				return $this->error( 'rest_chunk_missing', 'Thiếu mảnh tải lên, vui lòng tải lại tệp.', 400 );
 			}
 			$parts[] = $part;
@@ -422,6 +446,7 @@ abstract class View_Module extends Module {
 		$final_path = COMBINE_DIR . $upload_id . '_' . wp_generate_password( 8, false ) . '.' . $filetype['ext'];
 		$out        = fopen( $final_path, 'wb' );
 		if ( ! $out ) {
+			$this->discard_chunks( $upload_id );
 			return $this->error( 'rest_chunk_combine_failed', 'Không ghép được tệp tải lên.', 500 );
 		}
 
@@ -433,6 +458,7 @@ abstract class View_Module extends Module {
 				}
 				fclose( $out );
 				@unlink( $final_path );
+				$this->discard_chunks( $upload_id );
 				return $this->error( 'rest_chunk_combine_failed', 'Không ghép được tệp tải lên.', 500 );
 			}
 			fclose( $in );
