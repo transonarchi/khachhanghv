@@ -89,7 +89,7 @@ class HV_Espec_Module extends \HomeViet\Modules\View_Module
 		$espec = $request->has_param('espec')?absint($request->get_param('espec')):0;
 		$attachment_id = $request->has_param('attachment')?absint($request->get_param('attachment')):0;
 
-		if (!in_array($option, ['file_id'])) {
+		if (!in_array($option, ['file_id', 'images'])) {
 			return $this->error( 'rest_option_incorrect', 'Tùy chọn không hợp lệ.', 404 );
 		}
 
