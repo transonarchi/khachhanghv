@@ -361,4 +361,105 @@ abstract class View_Module extends Module {
 
 		return absint( $value ) === $attachment_id;
 	}
+
+	/** Số mảnh tối đa của 1 lần upload chia nhỏ: JS chia mảnh 2MB nên 2000 mảnh ~ 4GB. */
+	const CHUNK_MAX_TOTAL = 2000;
+
+	/**
+	 * Nhận 1 mảnh của upload chia nhỏ (route <slug>/chunk_upload); ở mảnh cuối thì ghép các mảnh
+	 * và đưa file vào Media Library. Thay cho thân chunk_upload từng được chép ở 24 module.
+	 * Module gọi phải tự kiểm tra quyền/ngữ cảnh (chủ đầu tư, phần tử) trước khi gọi.
+	 *
+	 * Tham số request: uploadId, chunkIndex, totalChunks, fileName, file (mảnh).
+	 *
+	 * @param \WP_REST_Request $request
+	 * @param int $post_parent Bài cha của attachment (mặc định 0)
+	 * @return \WP_Error|null|array
+	 *   - WP_Error: tham số sai, đuôi file không cho phép, không lưu/ghép được mảnh...
+	 *   - null: đã nhận mảnh, chưa phải mảnh cuối
+	 *   - ['attach_id' => int|\WP_Error, 'file_name' => string]: đã ghép xong và sideload (attach_id là WP_Error nếu sideload lỗi)
+	 */
+	protected function receive_chunk( \WP_REST_Request $request, $post_parent = 0 ) {
+		$upload_id    = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $request->get_param( 'uploadId' ) );
+		$chunk_index  = intval( $request->get_param( 'chunkIndex' ) );
+		$total_chunks = intval( $request->get_param( 'totalChunks' ) );
+		$file_name    = sanitize_file_name( (string) $request->get_param( 'fileName' ) );
+
+		if ( $upload_id === '' || $total_chunks < 1 || $total_chunks > self::CHUNK_MAX_TOTAL
+			|| $chunk_index < 0 || $chunk_index >= $total_chunks ) {
+			return $this->error( 'rest_invalid_chunk', 'Thông tin mảnh tải lên không hợp lệ.', 400 );
+		}
+
+		// BẢO MẬT: kiểm tra đuôi file TRƯỚC khi ghép. File ghép nằm trong uploads/combine/ (public),
+		// nếu nhận cả .php thì có thể bị thực thi. wp_check_filetype dùng danh sách MIME WordPress cho phép.
+		$filetype = wp_check_filetype( $file_name );
+		if ( empty( $filetype['ext'] ) ) {
+			return $this->error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', 415 );
+		}
+
+		$files = $request->get_file_params();
+		$tmp   = isset( $files['file']['tmp_name'] ) ? $files['file']['tmp_name'] : '';
+		if ( ! $tmp || ! move_uploaded_file( $tmp, CHUNK_TEMP_DIR . $upload_id . '.part' . $chunk_index ) ) {
+			return $this->error( 'rest_chunk_save_failed', 'Không lưu được mảnh tải lên.', 500 );
+		}
+
+		if ( $chunk_index + 1 !== $total_chunks ) {
+			return null;
+		}
+
+		// Mảnh cuối: phải đủ mọi mảnh mới ghép
+		$parts = [];
+		for ( $i = 0; $i < $total_chunks; $i++ ) {
+			$part = CHUNK_TEMP_DIR . $upload_id . '.part' . $i;
+			if ( ! is_file( $part ) ) {
+				return $this->error( 'rest_chunk_missing', 'Thiếu mảnh tải lên, vui lòng tải lại tệp.', 400 );
+			}
+			$parts[] = $part;
+		}
+
+		// Tên tạm duy nhất để 2 người tải file trùng tên cùng lúc không ghi đè nhau;
+		// 'name' gửi cho sideload vẫn là tên gốc để Media Library giữ tên đẹp.
+		$final_path = COMBINE_DIR . $upload_id . '_' . wp_generate_password( 8, false ) . '.' . $filetype['ext'];
+		$out        = fopen( $final_path, 'wb' );
+		if ( ! $out ) {
+			return $this->error( 'rest_chunk_combine_failed', 'Không ghép được tệp tải lên.', 500 );
+		}
+
+		foreach ( $parts as $part ) {
+			$in = fopen( $part, 'rb' );
+			if ( ! $in || stream_copy_to_stream( $in, $out ) === false ) {
+				if ( $in ) {
+					fclose( $in );
+				}
+				fclose( $out );
+				@unlink( $final_path );
+				return $this->error( 'rest_chunk_combine_failed', 'Không ghép được tệp tải lên.', 500 );
+			}
+			fclose( $in );
+		}
+		fclose( $out );
+
+		foreach ( $parts as $part ) {
+			@unlink( $part );
+		}
+
+		// ĐĂNG KÝ FILE VÀO MEDIA LIBRARY
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+
+		$attach_id = media_handle_sideload( [
+			'name'     => $file_name,
+			'type'     => $filetype['type'],
+			'tmp_name' => $final_path,
+			'error'    => 0,
+			'size'     => filesize( $final_path ),
+		], absint( $post_parent ) );
+
+		if ( is_wp_error( $attach_id ) && file_exists( $final_path ) ) {
+			@unlink( $final_path ); // không để file rác/nguy hiểm nằm lại trong combine/
+		}
+
+		return [ 'attach_id' => $attach_id, 'file_name' => $file_name ];
+	}
 }

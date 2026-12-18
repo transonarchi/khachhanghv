@@ -48,6 +48,10 @@ class Scheduler {
 		//as_unschedule_action('cleanup_temp_files',[],'upload');
 		// Action Scheduler đến từ plugin (WooCommerce, Rank Math...). Thiếu plugin => bỏ qua thay vì Fatal error.
 		if (!function_exists('as_has_scheduled_action')) {
+			// Không có Action Scheduler: dùng WP-Cron hằng ngày để vẫn dọn được mảnh upload dở / file ghép cũ.
+			if (!wp_next_scheduled('cleanup_temp_files')) {
+				wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'cleanup_temp_files');
+			}
 			return;
 		}
 		if (!as_has_scheduled_action('cleanup_temp_files')) {
