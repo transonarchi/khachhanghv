@@ -171,6 +171,12 @@ class Header {
 		}
 
 		$taxonomy = $def['ctx'];
+		if ( ! isset( Type_Catalog::CONTEXTS[ $taxonomy ] ) ) {
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'Header: ctx "' . $taxonomy . '" của menu ' . $slug . ' không có trong Type_Catalog::CONTEXTS' );
+			}
+			return '';
+		}
 		$context  = Type_Catalog::CONTEXTS[ $taxonomy ];
 		$terms    = isset( $this->terms[ $taxonomy ] ) ? $this->terms[ $taxonomy ] : [];
 		if ( ! $terms ) {
