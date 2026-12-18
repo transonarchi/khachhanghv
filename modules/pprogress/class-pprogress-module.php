@@ -71,7 +71,9 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 
 		wp_register_script( $handle, false, $a['script_deps'], null !== $a['js_version'] ? $a['js_version'] : $a['version'], true );
 		wp_enqueue_script( $handle );
-		wp_add_inline_script( $handle, str_replace( 'pprogress', $this->slug, file_get_contents( $file ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		// Mọi chuỗi 'pprogress' trong scripts.js đều bị thay bằng slug; thêm chuỗi dùng chung (vd ppcustomer) thì đừng chứa 'pprogress'.
+		$js = str_replace( 'pprogress', $this->slug, file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		wp_add_inline_script( $handle, str_replace( '</', '<\\/', $js ) );
 	}
 
 	public function rest_api_init() {

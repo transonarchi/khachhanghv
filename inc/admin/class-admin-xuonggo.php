@@ -20,6 +20,8 @@ class Admin_Xuonggo {
 
 			add_action( 'add_meta_boxes', [$this, 'switch_boxes'] );
 
+			add_action( 'admin_menu', [$this, 'remove_customer_submenu'], 999 );
+
 			add_filter( 'disable_months_dropdown', [$this, 'disable_months_dropdown'], 10, 2 );
 
 			add_action( 'edit_form_before_permalink', [$this, 'thumbnail_title_field'] );
@@ -101,9 +103,17 @@ class Admin_Xuonggo {
 
 	}
 
+	/**
+	 * ppcustomer gắn vào cả xuonggo nên WordPress tự thêm mục "Khách hàng đồ gỗ" dưới menu Xưởng gỗ
+	 * (cần edit_pprogresss); bỏ đi để người chỉ có quyền Thi công đồ gỗ không thấy menu Xưởng gỗ.
+	 */
+	public function remove_customer_submenu() {
+		remove_submenu_page( 'edit.php?post_type=xuonggo', 'edit-tags.php?taxonomy=ppcustomer&amp;post_type=xuonggo' );
+	}
+
 	public function enqueue_scripts($hook) {
 		global $post_type;
-		if(($hook=='post.php' || $hook=='edit.php') && $post_type=='xuonggo') {
+		if(($hook=='post.php' || $hook=='post-new.php' || $hook=='edit.php') && $post_type=='xuonggo') {
 			wp_enqueue_style( 'xuonggo', THEME_URI.'/assets/css/admin-xuonggo.css', [], '' );
 		}
 	}
