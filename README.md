@@ -183,6 +183,12 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.15.1 – Vá bảo mật: xóa tệp đính kèm và upload chia nhỏ
+- `attachment-delete` (26 module) chỉ xóa tệp đang thuộc đúng phần tử (khớp giá trị lưu ở khóa `file_id`/`fileN`/`images`...); không khớp trả 404, không xóa. Trước đây ai có quyền sửa 1 module có thể xóa vĩnh viễn tệp bất kỳ trong Media.
+- `chunk_upload` (24 module) gom về một hàm dùng chung: giới hạn `totalChunks` 1..2000 (mảnh 2MB), kiểm tra `chunkIndex`/`uploadId`, kiểm tra lưu mảnh, chỉ ghép khi đủ mọi mảnh, file ghép dùng tên tạm duy nhất (hết ghi đè khi 2 người tải file trùng tên). JS và định dạng response giữ nguyên.
+- Dọn mảnh/tệp ghép cũ hơn 24 giờ: ngoài Action Scheduler, thêm WP-Cron hằng ngày khi site không có Action Scheduler.
+- Code: `View_Module::attachment_in_item()`, `View_Module::receive_chunk()` trong `inc/modules/class-view-module.php`; `inc/class-scheduler.php`.
+
 ### 4.15.0 – HẠNG MỤC thêm 6 hạng mục (23 tất cả)
 - Thêm 6 module kiểu thẻ giống các hạng mục sẵn có: **Giường ngủ** (`giuongngu`), **Tủ quần áo** (`tuquanao`),
   **Đảo** (`dao`), **Tủ lửng** (`tulung`), **Xông hơi** (`xonghoi`), **Mặt bằng** (`matbang`): post type `<slug>`,
