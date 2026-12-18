@@ -1,20 +1,20 @@
 document.addEventListener('DOMContentLoaded', function(e){
 	jQuery(function($){
 
-		$('#edit-cservices').on('show.bs.modal', function (event) {
+		$('#edit-__SLUG__s').on('show.bs.modal', function (event) {
 			let $modal = $(this),
 				$button = $(event.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,cservice = $button.data('cservice')
-				,cservices_title = $button.data('cservices-title')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG__s_title = $button.data('__SLUG__s-title')
 				;
 
-			$('#edit-cservices-label').text(cservices_title);
+			$('#edit-__SLUG__s-label').text(__SLUG__s_title);
 			$body.text('Đang tải...');
 			$button.prop('disabled', true);
 
-			const url = buildGetUrl(API.root+"/v1/cservice/edit-form", {
-				cservice:cservice
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/edit-form", {
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			.then(response => {
 				$body.html(response.data.form);
 				// Khởi tạo lại TinyMCE
-				wp.editor.initialize("cservice_content", JSON.parse($('#cservice_content_settings').val()));
+				wp.editor.initialize("__SLUG___content", JSON.parse($('#__SLUG___content_settings').val()));
 			})
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
@@ -41,16 +41,16 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			$('#edit-cservices-label').text('');
+			$('#edit-__SLUG__s-label').text('');
 
-			wp.editor.remove('cservice_content');
+			wp.editor.remove('__SLUG___content');
 			
 			$body.html('');
 		});
 
-		function get_cservice_info(cservice) {
-			const url = buildGetUrl(API.root+"/v1/cservice/get-info", {
-				cservice:cservice
+		function get___SLUG___info(__SLUG__) {
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/get-info", {
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -62,24 +62,24 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				$('.cservice-'+cservice+' .cservice-content').html(response.data['content']);
-				$('.cservice-'+cservice+' .cservice-info').html(response.data['info']);
-				$('.cservice-'+cservice+' .zalo-link').html(response.data['zalo']);
-				$('.cservice-'+cservice+' .cservice-slides').html(response.data['slides']);
-				$('.cservice-'+cservice+' .cservice-proc1').html(response.data['proc1']);
-				$('.cservice-'+cservice+' .cservice-proc2').html(response.data['proc2']);
-				$('.cservice-'+cservice+' .cservice-proc3').html(response.data['proc3']);
-				$('.cservice-'+cservice+' .cservice-proc4').html(response.data['proc4']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content').html(response.data['content']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-info').html(response.data['info']);
+				$('.__SLUG__-'+__SLUG__+' .zalo-link').html(response.data['zalo']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-slides').html(response.data['slides']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc1').html(response.data['proc1']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc2').html(response.data['proc2']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc3').html(response.data['proc3']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc4').html(response.data['proc4']);
 
 				// ✅ Sau khi nội dung được thêm vào DOM, khởi tạo popover mới
-				$('.cservice-'+cservice+' .cservice-content [data-bs-toggle="popover"]').each(function() {
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content [data-bs-toggle="popover"]').each(function() {
 					new bootstrap.Popover(this, {
 						html: true,
 						sanitize: false, // ⚠️ Bắt buộc tắt sanitize ở đây
 					});
 				});
 				
-				$('#edit-cservices .btn-close').trigger('click');
+				$('#edit-__SLUG__s .btn-close').trigger('click');
 			})
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
@@ -87,17 +87,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		}
 
-		$(document).on('submit', '#frm-edit-cservice', function(e){
+		$(document).on('submit', '#frm-edit-__SLUG__', function(e){
 			e.preventDefault();
 			let $form = $(this)
 				,formData = new FormData($form[0])
 				,$button = $form.find('[type="submit"]')
-				,$response = $('#edit-cservice-response')
+				,$response = $('#edit-__SLUG__-response')
 				;
 			$button.prop('disabled', true);
 			$response.html('<p class="text-info">Đang xử lý...</p>');
 
-			fetch(API.root+"/v1/cservice/update", {
+			fetch(API.root+"/v1/__SLUG__/update", {
 				method: "POST",
 				headers: {
 					"X-WP-Nonce": API.nonce
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				get_cservice_info(formData.get('cservice'));
+				get___SLUG___info(formData.get('__SLUG__'));
 				$response.html(response.data.msg);
 			})
 			.catch(error => {
@@ -118,32 +118,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		});
 
-		$('.cservice-hide').on('click', function(e){
+		$('.__SLUG__-hide').on('click', function(e){
 			let $this = $(this),
-				cservice = $this.data('cservice'),
-				cservice_title = $this.data('cserviceTitle'),
-				$cservice = $this.closest('.cservice-item');
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $this.closest('.__SLUG__-item');
 
-			if(confirm((($cservice.hasClass('active'))?'Ẩn "':'Hiện "')+cservice_title+'" ?')) {
+			if(confirm((($__SLUG__.hasClass('active'))?'Ẩn "':'Hiện "')+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/cservice/toggle-hide", {
+				fetch(API.root+"/v1/__SLUG__/toggle-hide", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						cservice: cservice
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					const tooltip = bootstrap.Tooltip.getOrCreateInstance($this.get(0));
 					if(response.data.status===-1) {
-						$cservice.addClass('active');
+						$__SLUG__.addClass('active');
 						tooltip.setContent({ '.tooltip-inner': 'Ẩn' });
 					} else if(response.data.status===1) {
-						$cservice.removeClass('active');
+						$__SLUG__.removeClass('active');
 						tooltip.setContent({ '.tooltip-inner': 'Hiện' });
 					}
 				})
@@ -158,32 +158,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.cservice-toggle').on('click', function(e){
+		$('.__SLUG__-toggle').on('click', function(e){
 			let $this = $(this),
-				cservice = $this.data('cservice'),
-				cservice_title = $this.data('cserviceTitle'),
-				$cservice = $this.closest('.cservice-item');
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $this.closest('.__SLUG__-item');
 
-			if(confirm((($cservice.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+cservice_title+'" ?')) {
+			if(confirm((($__SLUG__.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/cservice/toggle", {
+				fetch(API.root+"/v1/__SLUG__/toggle", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						cservice: cservice
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					const tooltip = bootstrap.Tooltip.getOrCreateInstance($this.get(0));
 					if(response.data.status===1) {
-						$cservice.addClass('removed');
+						$__SLUG__.addClass('removed');
 						tooltip.setContent({ '.tooltip-inner': 'Sử dụng' });
 					} else if(response.data.status===-1) {
-						$cservice.removeClass('removed');
+						$__SLUG__.removeClass('removed');
 						tooltip.setContent({ '.tooltip-inner': 'Loại bỏ' });
 					}
 				})
@@ -198,12 +198,12 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$(document).on('click', '.cservice_file_upload_button', function(e){
+		$(document).on('click', '.__SLUG___file_upload_button', function(e){
 			e.preventDefault();
-			let $wrap = $(this).closest('.cservice-file-upload-wrap'),
-				$cservice_file = $wrap.find('.cservice_file'),
+			let $wrap = $(this).closest('.__SLUG__-file-upload-wrap'),
+				$__SLUG___file = $wrap.find('.__SLUG___file'),
 				$file_preview = $wrap.find('.file_preview'),
-				attachmentId = $cservice_file.val();
+				attachmentId = $__SLUG___file.val();
 
 			let mediaUploader = wp.media({
 				title: 'Chọn hoặc upload file',
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			mediaUploader.on('select', function () {
 				const attachment = mediaUploader.state().get('selection').first().toJSON();
 
-				$cservice_file.val(attachment.id);
+				$__SLUG___file.val(attachment.id);
 
 				$file_preview.find('.filename').text(attachment.filename);
 				$file_preview.find('.fileremove').removeClass('hide');
@@ -235,32 +235,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			mediaUploader.open();
 		});
 
-		$(document).on('click', '.cservice-file-upload-wrap .fileremove', function(e){
+		$(document).on('click', '.__SLUG__-file-upload-wrap .fileremove', function(e){
 			e.preventDefault();
-			let $wrap = $(this).closest('.cservice-file-upload-wrap'),
-				$cservice_file = $wrap.find('.cservice_file'),
+			let $wrap = $(this).closest('.__SLUG__-file-upload-wrap'),
+				$__SLUG___file = $wrap.find('.__SLUG___file'),
 				$file_preview = $wrap.find('.file_preview');
-			$cservice_file.val('');
+			$__SLUG___file.val('');
 			$file_preview.find('.filename').text('');
 			$file_preview.find('.fileremove').addClass('hide');
 		});
 
-		$(".cservice-sortable").each(function(){
+		$(".__SLUG__-sortable").each(function(){
 			let $sortable = $(this);
-			if($sortable.find('.cservice-item').length>1) {
+			if($sortable.find('.__SLUG__-item').length>1) {
 				$sortable.sortable({
 					zIndex: 1022,
-					handle: '.cservice-thumbnail',
+					handle: '.__SLUG__-thumbnail',
 					placeholder: "col-lg-3 col-md-6 mb-4 bg-secondary",
 					update: function( event, ui ) {
 						let $list = $(event.target),
-							$items = $list.find('.cservice-item'),
+							$items = $list.find('.__SLUG__-item'),
 							ids = [];
 						$.each($items, function(){
 							ids.push($(this).data('id'));
 						});
 
-						fetch(API.root+"/v1/cservice/sort", {
+						fetch(API.root+"/v1/__SLUG__/sort", {
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json",
@@ -286,13 +286,13 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $button = $(this),
 				id = $button.data('id'),
 				direction = $button.data('direction'),
-				$cservice_items = $('.cservice-item-'+id);
+				$__SLUG___items = $('.__SLUG__-item-'+id);
 
-			$cservice_items.each(function(item) {
+			$__SLUG___items.each(function(item) {
 				let $item = $(this),
 					$btns = $item.find('.arrange-item'),
 					$items_wrap = $item.closest('.items'),
-					$items = $items_wrap.find('.cservice-item'),
+					$items = $items_wrap.find('.__SLUG__-item'),
 					ids = [];
 
 				$items.each(function(){
@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				$btns.prop('disabled', true);
 				$btns.removeClass('btn-warning').addClass('btn-secondary');
 				
-				fetch(API.root+"/v1/cservice/arrange-item", {
+				fetch(API.root+"/v1/__SLUG__/arrange-item", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
