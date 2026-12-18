@@ -121,7 +121,7 @@ class HV_Connection_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		
 		if ($option=='images') {
 			$images = $connection_data['images'];
@@ -768,7 +768,7 @@ class HV_Connection_Module extends \HomeViet\Modules\View_Module
 		$new_connection_data = $this->guard_item_attachments($new_connection_data, $connection_data, ['file_id'], ['file1', 'file2', 'file3', 'file4', 'file5', 'images']);
 
 		if($new_connection_data['file_id']=='' || $new_connection_data['file_id']==0) {
-			if(isset($connection_data['file_id']) && $connection_data['file_id']) wp_delete_attachment($connection_data['file_id'], true);
+			if(isset($connection_data['file_id']) && $connection_data['file_id']) $this->maybe_delete_attachment($connection_data['file_id']);
 		}
 
 		$data[$connection] = $new_connection_data;
@@ -817,7 +817,7 @@ class HV_Connection_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($ocontractor);
 				$connection_data = $this->item_data_from_data($connection, $data);
 
-				if($connection_data['file_id']) wp_delete_attachment($connection_data['file_id'], true);
+				if($connection_data['file_id']) $this->maybe_delete_attachment($connection_data['file_id']);
 
 				$connection_data['file_id'] = $attach_id;
 

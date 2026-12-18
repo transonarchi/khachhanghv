@@ -117,7 +117,7 @@ class HV_Branch_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 
 		if ($option=='file_id') {
 			$branch_data[$option] = '';	
@@ -693,7 +693,7 @@ class HV_Branch_Module extends \HomeViet\Modules\View_Module
 		$new_branch_data = $this->guard_item_attachments($new_branch_data, $branch_data, ['file_id'], ['images']);
 
 		if($new_branch_data['file_id']=='' || $new_branch_data['file_id']==0) {
-			if(isset($branch_data['file_id']) && $branch_data['file_id']) wp_delete_attachment($branch_data['file_id'], true);
+			if(isset($branch_data['file_id']) && $branch_data['file_id']) $this->maybe_delete_attachment($branch_data['file_id']);
 		}
 
 		$data[$branch] = $new_branch_data;
@@ -742,7 +742,7 @@ class HV_Branch_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($company);
 				$branch_data = $this->item_data_from_data($branch, $data);
 
-				if($branch_data['file_id']) wp_delete_attachment($branch_data['file_id'], true);
+				if($branch_data['file_id']) $this->maybe_delete_attachment($branch_data['file_id']);
 
 				$branch_data['file_id'] = $attach_id;
 

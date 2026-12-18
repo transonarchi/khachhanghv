@@ -116,7 +116,7 @@ class HV_Interior_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		$interior_data[$option] = '';
 		$data[$interior] = $interior_data;
 		$this->set_data($iproject, $data);

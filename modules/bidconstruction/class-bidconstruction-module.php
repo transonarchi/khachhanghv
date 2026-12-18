@@ -121,7 +121,7 @@ class HV_Bidconstruction_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		$bidconstruction_data[$option] = '';
 		$data[$bidconstruction] = $bidconstruction_data;
 		$this->set_data($client, $data);
@@ -524,7 +524,7 @@ class HV_Bidconstruction_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($client);
 				$bidconstruction_data = $this->item_data_from_data($bidconstruction, $data);
 
-				if($bidconstruction_data['file_id']) wp_delete_attachment($bidconstruction_data['file_id'], true);
+				if($bidconstruction_data['file_id']) $this->maybe_delete_attachment($bidconstruction_data['file_id']);
 
 				$bidconstruction_data['file_id'] = $attach_id;
 
@@ -644,7 +644,7 @@ class HV_Bidconstruction_Module extends \HomeViet\Modules\View_Module
 		$new_bidconstruction_data = $this->guard_item_attachments($new_bidconstruction_data, $bidconstruction_data, ['file_id'], ['file1', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'file9', 'file10', 'contract']);
 
 		if($new_bidconstruction_data['file_id']=='' || $new_bidconstruction_data['file_id']==0) {
-			if(isset($bidconstruction_data['file_id']) && $bidconstruction_data['file_id']) wp_delete_attachment($bidconstruction_data['file_id'], true);
+			if(isset($bidconstruction_data['file_id']) && $bidconstruction_data['file_id']) $this->maybe_delete_attachment($bidconstruction_data['file_id']);
 		}
 
 		$data[$bidconstruction] = $new_bidconstruction_data;

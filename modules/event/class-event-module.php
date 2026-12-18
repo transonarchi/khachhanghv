@@ -103,7 +103,7 @@ class HV_Event_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($customer);
 				$event_data = $this->item_data_from_data($event, $data);
 
-				if($event_data['file_id']) wp_delete_attachment($event_data['file_id'], true);
+				if($event_data['file_id']) $this->maybe_delete_attachment($event_data['file_id']);
 
 				$event_data['file_id'] = $attach_id;
 
@@ -188,7 +188,7 @@ class HV_Event_Module extends \HomeViet\Modules\View_Module
 		$new_event_data = $this->guard_item_attachments($new_event_data, $event_data, ['file_id'], []);
 
 		if($new_event_data['file_id']=='' || $new_event_data['file_id']==0) {
-			if(isset($event_data['file_id']) && $event_data['file_id']) wp_delete_attachment($event_data['file_id'], true);
+			if(isset($event_data['file_id']) && $event_data['file_id']) $this->maybe_delete_attachment($event_data['file_id']);
 		}
 
 		$data[$event] = $new_event_data;
@@ -493,7 +493,7 @@ class HV_Event_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		$event_data[$option] = '';
 		$data[$event] = $event_data;
 		$this->set_data($customer, $data);

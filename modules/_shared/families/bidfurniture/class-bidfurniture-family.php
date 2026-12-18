@@ -144,7 +144,7 @@ class HV_Bidfurniture_Family_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($client);
 				$bidfurniture_data = $this->item_data_from_data($bidfurniture, $data);
 
-				if($bidfurniture_data['file_id']) wp_delete_attachment($bidfurniture_data['file_id'], true);
+				if($bidfurniture_data['file_id']) $this->maybe_delete_attachment($bidfurniture_data['file_id']);
 
 				$bidfurniture_data['file_id'] = $attach_id;
 
@@ -262,7 +262,7 @@ class HV_Bidfurniture_Family_Module extends \HomeViet\Modules\View_Module
 		$new_bidfurniture_data = $this->guard_item_attachments($new_bidfurniture_data, $bidfurniture_data, ['file_id'], ['file1', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'file9', 'file10']);
 
 		if($new_bidfurniture_data['file_id']=='' || $new_bidfurniture_data['file_id']==0) {
-			if(isset($bidfurniture_data['file_id']) && $bidfurniture_data['file_id']) wp_delete_attachment($bidfurniture_data['file_id'], true);
+			if(isset($bidfurniture_data['file_id']) && $bidfurniture_data['file_id']) $this->maybe_delete_attachment($bidfurniture_data['file_id']);
 		}
 
 		$data[$bidfurniture] = $new_bidfurniture_data;
@@ -898,7 +898,7 @@ class HV_Bidfurniture_Family_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		$bidfurniture_data[$option] = '';
 		$data[$bidfurniture] = $bidfurniture_data;
 		

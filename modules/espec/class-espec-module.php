@@ -116,7 +116,7 @@ class HV_Espec_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		
 		if ($option=='images') {
 			$images = $espec_data['images'];
@@ -633,7 +633,7 @@ class HV_Espec_Module extends \HomeViet\Modules\View_Module
 		$new_espec_data = $this->guard_item_attachments($new_espec_data, $espec_data, ['file_id'], ['images']);
 
 		if($new_espec_data['file_id']=='' || $new_espec_data['file_id']==0) {
-			if(isset($espec_data['file_id']) && $espec_data['file_id']) wp_delete_attachment($espec_data['file_id'], true);
+			if(isset($espec_data['file_id']) && $espec_data['file_id']) $this->maybe_delete_attachment($espec_data['file_id']);
 		}
 
 		$data[$espec] = $new_espec_data;
@@ -683,7 +683,7 @@ class HV_Espec_Module extends \HomeViet\Modules\View_Module
 				
 				$espec_data = $this->item_data_from_data($espec, $data);
 
-				if($espec_data['file_id']) wp_delete_attachment($espec_data['file_id'], true);
+				if($espec_data['file_id']) $this->maybe_delete_attachment($espec_data['file_id']);
 
 				$espec_data['file_id'] = $attach_id;
 

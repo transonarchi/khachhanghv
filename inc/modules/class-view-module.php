@@ -344,7 +344,7 @@ abstract class View_Module extends Module {
 	/**
 	 * Tệp $attachment_id có đang là giá trị lưu ở khóa $option của phần tử không?
 	 * Giá trị đơn (file_id, file1...) so bằng; giá trị mảng (images) kiểm tra có nằm trong mảng.
-	 * Các route attachment-delete gọi trước khi wp_delete_attachment để không xóa nhầm tệp của nơi khác.
+	 * Các route attachment-delete gọi trước khi maybe_delete_attachment để không xóa nhầm tệp của nơi khác.
 	 *
 	 * @param int    $attachment_id ID tệp cần xóa
 	 * @param array  $item_data     Dữ liệu phần tử (kết quả item_data_from_data)
@@ -386,11 +386,11 @@ abstract class View_Module extends Module {
 	}
 
 	/**
-	 * Tệp $attachment_id có được phép đưa MỚI vào dữ liệu phần tử qua route update không?
-	 * Phải là attachment và do chính người dùng đang đăng nhập tải lên (hoặc người có manage_options),
-	 * để không ai gắn tệp của người khác rồi xóa nó bằng attachment-delete / bỏ chọn.
+	 * Người dùng hiện tại có được xóa HẲN tệp $attachment_id khỏi Media không?
+	 * Chỉ người có manage_options hoặc chính người đã tải tệp lên (post_author); tệp của người khác
+	 * chỉ được gỡ khỏi phần tử (xem maybe_delete_attachment).
 	 */
-	protected function can_attach_new( $attachment_id ) {
+	protected function can_delete_attachment( $attachment_id ) {
 		$attachment_id = absint( $attachment_id );
 		$post          = $attachment_id ? get_post( $attachment_id ) : null;
 
@@ -402,10 +402,30 @@ abstract class View_Module extends Module {
 	}
 
 	/**
+	 * Xóa hẳn tệp khi được phép (can_delete_attachment); không được phép thì không làm gì và trả 'unlinked'
+	 * để route coi là thành công (ID vẫn được gỡ khỏi dữ liệu phần tử, tệp còn trong Media).
+	 * Trả WP_Post khi đã xóa, false khi tệp không tồn tại/xóa lỗi (giống wp_delete_attachment).
+	 * Mọi chỗ xóa tệp trong module phải gọi hàm này, không gọi wp_delete_attachment trực tiếp.
+	 */
+	protected function maybe_delete_attachment( $attachment_id ) {
+		$attachment_id = absint( $attachment_id );
+
+		if ( ! $attachment_id ) {
+			return false;
+		}
+
+		if ( ! $this->can_delete_attachment( $attachment_id ) ) {
+			return get_post_type( $attachment_id ) === 'attachment' ? 'unlinked' : false;
+		}
+
+		return wp_delete_attachment( $attachment_id, true );
+	}
+
+	/**
 	 * Giá trị đơn của khóa tệp (file_id, file1...) nhận từ route update.
 	 * Giữ nguyên nếu rỗng/0 (người dùng gỡ tệp) hoặc bằng giá trị đang lưu; khác đi thì
 	 * $allow_new = false (tệp chỉ vào qua chunk_upload, đã ghi thẳng vào dữ liệu) => giữ giá trị cũ;
-	 * $allow_new = true (tệp chọn từ wp.media) => nhận nếu can_attach_new(), ngược lại giữ giá trị cũ.
+	 * $allow_new = true (tệp chọn từ wp.media) => nhận nếu là attachment hợp lệ (của ai cũng được), ngược lại giữ giá trị cũ.
 	 */
 	protected function sanitize_attachment_field( $new, $old, $allow_new = false ) {
 		$new_id = is_scalar( $new ) ? absint( $new ) : 0;
@@ -415,7 +435,7 @@ abstract class View_Module extends Module {
 			return is_scalar( $new ) ? $new : '';
 		}
 
-		if ( $new_id === $old_id || ( $allow_new && $this->can_attach_new( $new_id ) ) ) {
+		if ( $new_id === $old_id || ( $allow_new && 'attachment' === get_post_type( $new_id ) ) ) {
 			return $new_id;
 		}
 
@@ -424,7 +444,7 @@ abstract class View_Module extends Module {
 
 	/**
 	 * Danh sách ID tệp (images) chọn từ wp.media nhận từ route update: giữ ID đang lưu,
-	 * ID mới chỉ nhận khi can_attach_new(); giữ thứ tự của $new, bỏ trùng.
+	 * ID mới chỉ nhận khi là attachment hợp lệ; giữ thứ tự của $new, bỏ trùng.
 	 * $new rỗng (xóa hết) trả về như cũ; không phải mảng mà có giá trị thì giữ danh sách cũ.
 	 */
 	protected function sanitize_attachment_list( $new, $old ) {
@@ -441,7 +461,7 @@ abstract class View_Module extends Module {
 
 		foreach ( $new as $id ) {
 			$id = absint( $id );
-			if ( $id && ! in_array( $id, $result, true ) && ( in_array( $id, $old_ids, true ) || $this->can_attach_new( $id ) ) ) {
+			if ( $id && ! in_array( $id, $result, true ) && ( in_array( $id, $old_ids, true ) || 'attachment' === get_post_type( $id ) ) ) {
 				$result[] = $id;
 			}
 		}
@@ -454,7 +474,7 @@ abstract class View_Module extends Module {
 	 * Gọi ngay sau khi dựng mảng $new_<slug>_data ở route update (xem B1 trong changelog 4.15.1).
 	 *
 	 * @param array $upload_keys Khóa chỉ vào qua chunk_upload (file_id, attachment_id): không nhận ID mới từ request
-	 * @param array $pick_keys   Khóa chọn từ wp.media (file1.., contract, images): giá trị đơn hoặc mảng, ID mới phải qua can_attach_new()
+	 * @param array $pick_keys   Khóa chọn từ wp.media (file1.., contract, images): giá trị đơn hoặc mảng, ID mới phải là attachment hợp lệ
 	 */
 	protected function guard_item_attachments( array $new, $old, array $upload_keys = [], array $pick_keys = [] ) {
 		$old = is_array( $old ) ? $old : [];

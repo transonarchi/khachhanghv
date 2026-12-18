@@ -106,7 +106,7 @@ class HV_Cprogress_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 
 		if (!$deleted || $deleted === null) {
 			return $this->error( 'rest_attachment_not_found', 'File không tồn tại hoặc đã bị xóa trước đó.', 404 );
@@ -372,7 +372,7 @@ class HV_Cprogress_Module extends \HomeViet\Modules\View_Module
 					$data = $this->get_data($cprogress);
 					$cprogress_data = $this->get_cprogress_data($cprogress, $client);
 
-					if($cprogress_data['attachment_id']) wp_delete_attachment($cprogress_data['attachment_id'], true);
+					if($cprogress_data['attachment_id']) $this->maybe_delete_attachment($cprogress_data['attachment_id']);
 
 					$cprogress_data['attachment_id'] = $attach_id;
 
@@ -723,7 +723,7 @@ class HV_Cprogress_Module extends \HomeViet\Modules\View_Module
 		$new_cprogress_data = $this->guard_item_attachments($new_cprogress_data, $cprogress_data, ['attachment_id'], []);
 
 		if($new_cprogress_data['attachment_id']=='' || $new_cprogress_data['attachment_id']==0) {
-			if(isset($cprogress_data['attachment_id']) && $cprogress_data['attachment_id']) wp_delete_attachment($cprogress_data['attachment_id'], true);
+			if(isset($cprogress_data['attachment_id']) && $cprogress_data['attachment_id']) $this->maybe_delete_attachment($cprogress_data['attachment_id']);
 		}
 
 		$data[$client] = $new_cprogress_data;

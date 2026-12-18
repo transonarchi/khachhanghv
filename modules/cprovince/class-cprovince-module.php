@@ -119,7 +119,7 @@ class HV_Cprovince_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 
 		$cprovince_data[$option] = '';
 
@@ -504,7 +504,7 @@ class HV_Cprovince_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($client);
 				$cprovince_data = $this->item_data_from_data($cprovince, $data);
 
-				if($cprovince_data['file_id']) wp_delete_attachment($cprovince_data['file_id'], true);
+				if($cprovince_data['file_id']) $this->maybe_delete_attachment($cprovince_data['file_id']);
 
 				$cprovince_data['file_id'] = $attach_id;
 
@@ -622,7 +622,7 @@ class HV_Cprovince_Module extends \HomeViet\Modules\View_Module
 		$new_cprovince_data = $this->guard_item_attachments($new_cprovince_data, $cprovince_data, ['file_id'], ['file1', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'file9', 'file10']);
 
 		if($new_cprovince_data['file_id']=='' || $new_cprovince_data['file_id']==0) {
-			if(isset($cprovince_data['file_id']) && $cprovince_data['file_id']) wp_delete_attachment($cprovince_data['file_id'], true);
+			if(isset($cprovince_data['file_id']) && $cprovince_data['file_id']) $this->maybe_delete_attachment($cprovince_data['file_id']);
 		}
 
 		$data[$cprovince] = $new_cprovince_data;

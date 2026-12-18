@@ -110,7 +110,7 @@ class HV_Hotel_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 
 		if ($option=='file_id') {
 			$hotel_data[$option] = '';	
@@ -335,7 +335,7 @@ class HV_Hotel_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($hotel_project);
 				$hotel_data = $this->item_data_from_data($hotel, $data);
 
-				if($hotel_data['file_id']) wp_delete_attachment($hotel_data['file_id'], true);
+				if($hotel_data['file_id']) $this->maybe_delete_attachment($hotel_data['file_id']);
 
 				$hotel_data['file_id'] = $attach_id;
 
@@ -434,7 +434,7 @@ class HV_Hotel_Module extends \HomeViet\Modules\View_Module
 		$new_hotel_data = $this->guard_item_attachments($new_hotel_data, $hotel_data, ['file_id'], ['images']);
 
 		if($new_hotel_data['file_id']=='' || $new_hotel_data['file_id']==0) {
-			if(isset($hotel_data['file_id']) && $hotel_data['file_id']) wp_delete_attachment($hotel_data['file_id'], true);
+			if(isset($hotel_data['file_id']) && $hotel_data['file_id']) $this->maybe_delete_attachment($hotel_data['file_id']);
 		}
 
 		$data[$hotel] = $new_hotel_data;

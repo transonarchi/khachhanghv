@@ -126,7 +126,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($ppcustomer);
 				$pprogress_data = $this->item_data_from_data($pprogress, $data);
 
-				if($pprogress_data['file_id']) wp_delete_attachment($pprogress_data['file_id'], true);
+				if($pprogress_data['file_id']) $this->maybe_delete_attachment($pprogress_data['file_id']);
 
 				$pprogress_data['file_id'] = $attach_id;
 
@@ -232,7 +232,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 		$new_pprogress_data = $this->guard_item_attachments($new_pprogress_data, $pprogress_data, ['file_id'], ['images']);
 
 		if($new_pprogress_data['file_id']=='' || $new_pprogress_data['file_id']==0) {
-			if(isset($pprogress_data['file_id']) && $pprogress_data['file_id']) wp_delete_attachment($pprogress_data['file_id'], true);
+			if(isset($pprogress_data['file_id']) && $pprogress_data['file_id']) $this->maybe_delete_attachment($pprogress_data['file_id']);
 		}
 
 		$data[$pprogress] = $new_pprogress_data;
@@ -709,7 +709,7 @@ class HV_Pprogress_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		if($option=='file_id') {
 			$pprogress_data[$option] = '';
 		}elseif($option=='images') {

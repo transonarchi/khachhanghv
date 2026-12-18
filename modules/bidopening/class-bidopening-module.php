@@ -102,7 +102,7 @@ class HV_Bidopening_Module extends \HomeViet\Modules\View_Module
 			if(!($attach_id instanceof \WP_Error)) {
 				$bidopening_data = $this->get_data($bidopening);
 
-				if($bidopening_data['file_id']) wp_delete_attachment($bidopening_data['file_id'], true);
+				if($bidopening_data['file_id']) $this->maybe_delete_attachment($bidopening_data['file_id']);
 
 				$bidopening_data['file_id'] = $attach_id;
 
@@ -199,7 +199,7 @@ class HV_Bidopening_Module extends \HomeViet\Modules\View_Module
 		$new_bidopening_data = $this->guard_item_attachments($new_bidopening_data, $bidopening_data, ['file_id'], ['images']);
 
 		if($new_bidopening_data['file_id']=='' || $new_bidopening_data['file_id']==0) {
-			if(isset($bidopening_data['file_id']) && $bidopening_data['file_id']) wp_delete_attachment($bidopening_data['file_id'], true);
+			if(isset($bidopening_data['file_id']) && $bidopening_data['file_id']) $this->maybe_delete_attachment($bidopening_data['file_id']);
 		}
 
 		$this->set_data($bidopening, $new_bidopening_data);

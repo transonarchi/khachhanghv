@@ -121,7 +121,7 @@ class HV_Work_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($employee);
 				$work_data = $this->item_data_from_data($work, $data);
 
-				if($work_data['file_id']) wp_delete_attachment($work_data['file_id'], true);
+				if($work_data['file_id']) $this->maybe_delete_attachment($work_data['file_id']);
 
 				$work_data['file_id'] = $attach_id;
 
@@ -215,7 +215,7 @@ class HV_Work_Module extends \HomeViet\Modules\View_Module
 		$new_work_data = $this->guard_item_attachments($new_work_data, $work_data, ['file_id'], []);
 
 		if($new_work_data['file_id']=='' || $new_work_data['file_id']==0) {
-			if(isset($work_data['file_id']) && $work_data['file_id']) wp_delete_attachment($work_data['file_id'], true);
+			if(isset($work_data['file_id']) && $work_data['file_id']) $this->maybe_delete_attachment($work_data['file_id']);
 		}
 
 		$data[$work] = $new_work_data;
@@ -566,7 +566,7 @@ class HV_Work_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		$work_data[$option] = '';
 		$data[$work] = $work_data;
 		$this->set_data($employee, $data);

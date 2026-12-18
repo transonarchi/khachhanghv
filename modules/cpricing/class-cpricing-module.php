@@ -114,7 +114,7 @@ class HV_Cpricing_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 
 		if ($option=='file_id') {
 			$cpricing_data['file_id'] = '';	
@@ -346,7 +346,7 @@ class HV_Cpricing_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($client);
 				$cpricing_data = $this->item_data_from_data($cpricing, $data);
 
-				if($cpricing_data['file_id']) wp_delete_attachment($cpricing_data['file_id'], true);
+				if($cpricing_data['file_id']) $this->maybe_delete_attachment($cpricing_data['file_id']);
 
 				$cpricing_data['file_id'] = $attach_id;
 
@@ -891,7 +891,7 @@ class HV_Cpricing_Module extends \HomeViet\Modules\View_Module
 		$new_cpricing_data = $this->guard_item_attachments($new_cpricing_data, $cpricing_data, ['file_id'], ['images']);
 
 		if($new_cpricing_data['file_id']=='' || $new_cpricing_data['file_id']==0) {
-			if(isset($cpricing_data['file_id']) && $cpricing_data['file_id']) wp_delete_attachment($cpricing_data['file_id'], true);
+			if(isset($cpricing_data['file_id']) && $cpricing_data['file_id']) $this->maybe_delete_attachment($cpricing_data['file_id']);
 		}
 
 		$data[$cpricing] = $new_cpricing_data;

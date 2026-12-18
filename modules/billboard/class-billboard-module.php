@@ -115,7 +115,7 @@ class HV_Billboard_Module extends \HomeViet\Modules\View_Module
 				$data = $this->get_data($construct);
 				$billboard_data = $this->item_data_from_data($billboard, $data);
 
-				if($billboard_data['file_id']) wp_delete_attachment($billboard_data['file_id'], true);
+				if($billboard_data['file_id']) $this->maybe_delete_attachment($billboard_data['file_id']);
 
 				$billboard_data['file_id'] = $attach_id;
 
@@ -197,7 +197,7 @@ class HV_Billboard_Module extends \HomeViet\Modules\View_Module
 		$new_billboard_data = $this->guard_item_attachments($new_billboard_data, $billboard_data, ['file_id'], []);
 
 		if($new_billboard_data['file_id']=='' || $new_billboard_data['file_id']==0) {
-			if(isset($billboard_data['file_id']) && $billboard_data['file_id']) wp_delete_attachment($billboard_data['file_id'], true);
+			if(isset($billboard_data['file_id']) && $billboard_data['file_id']) $this->maybe_delete_attachment($billboard_data['file_id']);
 		}
 
 		$data[$billboard] = $new_billboard_data;
@@ -517,7 +517,7 @@ class HV_Billboard_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		$billboard_data[$option] = '';
 		$data[$billboard] = $billboard_data;
 		$this->set_data($construct, $data);
