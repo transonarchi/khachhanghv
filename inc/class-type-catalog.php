@@ -246,8 +246,6 @@ final class Type_Catalog {
 	 *   label         nhãn in hoa trong danh sách chọn "Sắp xếp menu"; chữ hiện trên menu là tiêu đề của trang gắn template.
 	 *   ctx           taxonomy ngữ cảnh (khóa của CONTEXTS): có thì menu có menu con theo term (ẩn khi chưa có term nào);
 	 *                 ngữ cảnh `sortable` (passwords) thì menu con kèm nút đẩy lên/xuống; không có `ctx` thì chỉ 1 link tới trang.
-	 *   cap_base      quyền kiểm theo module khác (mặc định = slug). Hiện tại: `contact` kiểm quyền `concept` (khác thường, giữ nguyên).
-	 *   toggle_align  `center` (mặc định) hoặc `stretch`: class căn nút mở menu con (`align-items-<...>`). Hiện tại: `cpricing` dùng `stretch`.
 	 * Thêm module mới: thêm 1 dòng ở đây (cạnh module cùng nhóm); không cần viết hàm menu trong Header hay sửa menu-settings.php.
 	 * Bảng này do hvtools/dot4/gen-menu-table.py sinh từ 73 hàm <slug>_menu() cũ (đã so token từng hàm), không gõ tay.
 	 */
@@ -260,7 +258,7 @@ final class Type_Catalog {
 		'supervision'      => [ 'label' => 'GIÁM SÁT' ],
 		'cprogress'        => [ 'label' => 'TIẾN ĐỘ THI CÔNG', 'ctx' => 'passwords' ],
 		'cprovince'        => [ 'label' => 'BOQ THẦU', 'ctx' => 'passwords' ],
-		'cpricing'         => [ 'label' => 'NHÀ THẦU', 'ctx' => 'passwords', 'toggle_align' => 'stretch' ],
+		'cpricing'         => [ 'label' => 'NHÀ THẦU', 'ctx' => 'passwords' ],
 		'bidopening'       => [ 'label' => 'ĐÃ KẾT NỐI' ],
 		'transandn'        => [ 'label' => 'HỒ SƠ NỘI THẤT', 'ctx' => 'passwords' ],
 		'dientuong'        => [ 'label' => 'DIỆN TƯỜNG + ĐỒ', 'ctx' => 'passwords' ],
@@ -305,7 +303,7 @@ final class Type_Catalog {
 		'billboard'        => [ 'label' => 'BIỂN BẢNG', 'ctx' => 'construct' ],
 		'event'            => [ 'label' => 'SỰ KIỆN', 'ctx' => 'customer' ],
 		'investment'       => [ 'label' => 'ĐẦU TƯ', 'ctx' => 'investor' ],
-		'contact'          => [ 'label' => 'DANH BẠ', 'cap_base' => 'concept' ],
+		'contact'          => [ 'label' => 'DANH BẠ' ],
 		'cservice'         => [ 'label' => 'CSKH' ],
 		'concept'          => [ 'label' => 'Ý TƯỞNG', 'ctx' => 'cstyle' ],
 		'ispec'            => [ 'label' => 'SPEC NỘI THẤT', 'ctx' => 'istyle' ],
