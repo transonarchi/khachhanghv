@@ -18,7 +18,7 @@ không commit, không push. Bash chỉ dùng cho lệnh đọc (`git diff`, `git
    - REST `theme-api/v1/*`: `permission_callback` đúng quyền (`manage_options` hoặc `edit_<slug>s`, xem `Module::check_permission()`),
      không có `__return_true` cho thao tác ghi.
    - Form admin và lưu meta: có nonce + `current_user_can`. Ô `thumbnail_title` do `Admin_Post_Types` lo (có nonce);
-     post type mới phải được thêm vào `Type_Catalog::POST_TYPES`, không tự viết ô/lưu riêng thiếu nonce.
+     post type mới phải có 1 dòng trong `Type_Catalog::POST_TYPES`, không tự viết lớp admin/ô/lưu riêng thiếu nonce.
    - Escape khi xuất (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`), sanitize khi nhận, `$wpdb->prepare` cho SQL.
    - Không cho cấp capability lõi qua API phân quyền (`inc/class-api.php`).
    - Upload: đúng đường `chunk_temp`/`combine`, không lộ file.

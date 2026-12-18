@@ -1,8 +1,8 @@
 <?php
 /**
  * Bảng khai báo loại nội dung của theme: mỗi taxonomy/post type/menu một dòng.
- * Hiện có phần TAXONOMIES (màn hình admin của taxonomy, do Admin_Taxonomies đọc) và POST_TYPES (danh sách post type có ô
- * "Tiêu đề ảnh thumbnail", do Admin_Post_Types đọc).
+ * Hiện có phần TAXONOMIES (màn hình admin của taxonomy, do Admin_Taxonomies đọc) và POST_TYPES (màn hình admin của post type:
+ * meta box, cột, CSS, lọc theo nhóm, sắp xếp, ô "Tiêu đề ảnh thumbnail"; do Admin_Post_Types đọc).
  * Các phần MENUS, CONTEXTS sẽ thêm ở các PR sau (Đợt 4).
  * Không phụ thuộc Unyson, nạp trước inc/admin/class-admin.php.
  */
@@ -116,19 +116,100 @@ final class Type_Catalog {
 	];
 
 	/**
-	 * Post type có ô "Tiêu đề ảnh thumbnail" trên màn hình sửa bài (lưu ở post meta `_thumbnail_title`):
-	 * Admin_Post_Types in ô kèm nonce và lưu. Phần còn lại của màn hình admin post type nằm ở inc/admin/class-admin-<slug>.php.
-	 * Thêm module mới (post type mới): thêm slug vào đây, không phải viết ô/lưu riêng.
+	 * Màn hình admin của post type (post type => cấu hình), do Admin_Post_Types đọc. Mọi post type trong bảng luôn có:
+	 * gỡ meta box `slugdiv` (normal) và `pageparentdiv` (side), tắt lọc tháng ở danh sách, ô "Tiêu đề ảnh thumbnail" (nonce + lưu
+	 * `_thumbnail_title`). Thứ tự các dòng = thứ tự đăng ký hook (giữ như thứ tự nạp lớp cũ).
+	 * Khóa khai báo điểm khác (không khai báo = mặc định):
+	 *   css           true: nạp `assets/css/admin-<slug>.css` (handle `<slug>`) ở post.php, edit.php. Mặc định không nạp.
+	 *   css_post_new  true: nạp CSS ở cả post-new.php (chỉ xuonggo).
+	 *   no_parent_box true: KHÔNG gỡ meta box `pageparentdiv` (thuộc tính trang cha còn hiện).
+	 *   boxes         meta box gỡ thêm: id => ngữ cảnh (`side`/`normal`), vd [ 'passwordsdiv' => 'side' ].
+	 *   columns       cột thêm vào danh sách (không khai báo = không đụng cột):
+	 *                   thumbnail_title  cột "Tiêu đề thumbnail" (meta `_thumbnail_title`);
+	 *                   note             cột "Số điện thoại" = option Unyson `<slug>_note`;
+	 *                   zalo             cột "Link nhóm zalo" = option `<slug>_zalo` (chỉ gzalo);
+	 *                   dates            cột "Ngày save cũ nhất"/"Ngày save mới nhất" = option `last_date`/`end_date` (3 module Ảnh).
+	 *   unset_date    true: kèm bỏ cột ngày (chỉ có nghĩa với columns = thumbnail_title).
+	 *   cat_filter    [ tham số URL, nhãn "tất cả" ]: ô lọc theo nhóm trên danh sách, taxonomy là `<slug>_cat`.
+	 *   admin_order   true: danh sách admin sắp theo `menu_order ASC, date DESC, ID DESC`.
+	 *   extra         code riêng của module, nạp từ file riêng (xem Admin_Post_Types::EXTRAS): duplicate_web_fb (chống trùng URL
+	 *                 web/Facebook), recruitment (chống trùng số điện thoại + AJAX + JS), xuonggo (gỡ menu con khách hàng).
+	 * Thêm module mới (post type mới): thêm một dòng vào đây, không phải viết lớp admin riêng.
+	 * Bảng này do hvtools/dot4/gen-pt-table.py sinh từ code cũ (73 lớp class-admin-<slug>.php), không gõ tay.
 	 */
 	const POST_TYPES = [
-		'document', 'collaboration', 'gzalo', 'contract', 'econstruction', 'dientuong', 'efurniture', 'cprovince',
-		'cpricing', 'media', 'plan', 'design', 'expert', 'work', 'advert', 'billboard', 'event', 'investment',
-		'contact', 'ispec', 'espec', 'cservice', 'video', 'concept', 'pprogress', 'xuonggo', 'branding', 'connection',
-		'advisory', 'hotel', 'branch', 'bidopening', 'abi', 'architecture', 'interior', 'bidfurniture',
-		'bidconstruction', 'group', 'taxation', 'knowledge', 'recruitment', 'business', 'zalo', 'facebook', 'tiktok',
-		'posting', 'google', 'website', 'notion', 'ts24k', 'supervision', 'data', 'task', 'idea', 'collection',
-		'cprogress', 'dprogress', 'dconstruction', 'structure', 'isoarchitecture', 'isointerior', 'hsxp',
-		'fullarchitecture', 'mande', 'transandn', 'regulation', 'cuong', 'ngoc', 'filming', 'exterior', 'furniture',
-		'mexterior', 'mconstruction',
+		'document'         => [ 'boxes' => [ 'passwordsdiv' => 'side' ] ],
+		'collaboration'    => [ 'boxes' => [ 'passwordsdiv' => 'side' ] ],
+		'gzalo'            => [ 'columns' => 'zalo' ],
+		'contract'         => [ 'boxes' => [ 'passwordsdiv' => 'side' ] ],
+		'econstruction'    => [ 'boxes' => [ 'authordiv' => 'normal' ] ],
+		'dientuong'        => [ 'css' => true ],
+		'efurniture'       => [ 'boxes' => [ 'passwordsdiv' => 'side' ] ],
+		'cprovince'        => [ 'css' => true, 'no_parent_box' => true, 'admin_order' => true ],
+		'cpricing'         => [ 'css' => true, 'no_parent_box' => true, 'cat_filter' => [ 'cc', '- Nhóm Nhà thầu -' ], 'admin_order' => true ],
+		'media'            => [ 'columns' => 'dates', 'extra' => 'duplicate_web_fb' ],
+		'plan'             => [],
+		'design'           => [],
+		'expert'           => [],
+		'work'             => [ 'css' => true, 'boxes' => [ 'tagsdiv-employee' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'advert'           => [ 'css' => true, 'boxes' => [ 'tagsdiv-version' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'billboard'        => [ 'css' => true, 'boxes' => [ 'tagsdiv-construct' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'event'            => [ 'css' => true, 'boxes' => [ 'tagsdiv-customer' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'investment'       => [ 'css' => true, 'boxes' => [ 'tagsdiv-investor' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'contact'          => [ 'css' => true, 'boxes' => [ 'tagsdiv-version' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'ispec'            => [ 'css' => true, 'boxes' => [ 'istylediv' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'espec'            => [ 'css' => true, 'boxes' => [ 'estylediv' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'cservice'         => [],
+		'video'            => [],
+		'concept'          => [ 'css' => true, 'boxes' => [ 'cstylediv' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'pprogress'        => [ 'css' => true, 'boxes' => [ 'tagsdiv-ppcustomer' => 'side' ] ],
+		'xuonggo'          => [ 'css' => true, 'css_post_new' => true, 'boxes' => [ 'tagsdiv-ppcustomer' => 'side' ], 'extra' => 'xuonggo' ],
+		'branding'         => [],
+		'connection'       => [ 'css' => true, 'boxes' => [ 'ocontractordiv' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'advisory'         => [ 'css' => true, 'boxes' => [ 'avprojectdiv' => 'side' ], 'columns' => 'thumbnail_title' ],
+		'hotel'            => [ 'css' => true, 'boxes' => [ 'authordiv' => 'normal', 'hotel_projectdiv' => 'side' ], 'columns' => 'thumbnail_title' ],
+		'branch'           => [ 'css' => true, 'boxes' => [ 'companydiv' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'bidopening'       => [ 'css' => true, 'boxes' => [ 'partnerdiv' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'abi'              => [ 'css' => true, 'boxes' => [ 'abi_typediv' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'architecture'     => [ 'css' => true, 'boxes' => [ 'tagsdiv-architecture_project' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'interior'         => [ 'css' => true, 'boxes' => [ 'tagsdiv-interior_project' => 'side' ], 'columns' => 'thumbnail_title', 'unset_date' => true ],
+		'bidfurniture'     => [ 'boxes' => [ 'passwordsdiv' => 'side' ] ],
+		'bidconstruction'  => [ 'boxes' => [ 'passwordsdiv' => 'side', 'authordiv' => 'normal' ] ],
+		'group'            => [ 'css' => true, 'no_parent_box' => true, 'columns' => 'note' ],
+		'taxation'         => [ 'css' => true, 'no_parent_box' => true, 'columns' => 'note' ],
+		'knowledge'        => [ 'css' => true, 'no_parent_box' => true, 'boxes' => [ 'authordiv' => 'normal' ], 'columns' => 'note' ],
+		'recruitment'      => [ 'css' => true, 'columns' => 'note', 'extra' => 'recruitment' ],
+		'business'         => [],
+		'zalo'             => [],
+		'facebook'         => [],
+		'tiktok'           => [],
+		'posting'          => [],
+		'google'           => [],
+		'website'          => [],
+		'notion'           => [],
+		'ts24k'            => [],
+		'supervision'      => [],
+		'data'             => [],
+		'task'             => [ 'css' => true, 'no_parent_box' => true, 'cat_filter' => [ 'tc', '- Nhóm Công việc -' ], 'admin_order' => true ],
+		'idea'             => [ 'css' => true ],
+		'collection'       => [ 'css' => true ],
+		'cprogress'        => [],
+		'dprogress'        => [ 'css' => true, 'no_parent_box' => true, 'admin_order' => true ],
+		'dconstruction'    => [ 'css' => true ],
+		'structure'        => [ 'css' => true ],
+		'isoarchitecture'  => [ 'css' => true ],
+		'isointerior'      => [ 'css' => true ],
+		'hsxp'             => [ 'css' => true ],
+		'fullarchitecture' => [ 'css' => true ],
+		'mande'            => [ 'css' => true ],
+		'transandn'        => [ 'css' => true ],
+		'regulation'       => [ 'css' => true, 'no_parent_box' => true, 'columns' => 'note' ],
+		'cuong'            => [ 'css' => true, 'no_parent_box' => true, 'columns' => 'note' ],
+		'ngoc'             => [ 'css' => true, 'no_parent_box' => true, 'columns' => 'note' ],
+		'filming'          => [ 'css' => true, 'no_parent_box' => true, 'columns' => 'note' ],
+		'exterior'         => [ 'css' => true, 'no_parent_box' => true, 'columns' => 'note' ],
+		'furniture'        => [ 'css' => true, 'no_parent_box' => true, 'columns' => 'note' ],
+		'mexterior'        => [ 'columns' => 'dates', 'extra' => 'duplicate_web_fb' ],
+		'mconstruction'    => [ 'columns' => 'dates', 'extra' => 'duplicate_web_fb' ],
 	];
 }

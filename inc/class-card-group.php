@@ -359,7 +359,7 @@ abstract class Card_Group {
 	}
 
 	/* ------------------------------------------------------------------ *
-	 * Màn hình sửa bài / taxonomy (giống class-admin-collection.php và Type_Catalog::TAXONOMIES)
+	 * Màn hình sửa bài / taxonomy (giống Type_Catalog::POST_TYPES và Type_Catalog::TAXONOMIES)
 	 * ------------------------------------------------------------------ */
 
 	public function admin_enqueue( $hook ) {
