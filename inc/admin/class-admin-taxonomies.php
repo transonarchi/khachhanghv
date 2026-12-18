@@ -83,7 +83,6 @@ class Admin_Taxonomies {
 			$def = Type_Catalog::TAXONOMIES[$taxonomy];
 			wp_enqueue_style( 'manage-'.$taxonomy, THEME_URI.'/assets/css/'.($def['css'] ?? 'manage-'.$taxonomy.'.css'), [], '' );
 			if($def['kind'] == 'named' || $def['kind'] == 'phone') {
-				// Lưu ý: manage-espec_cat.js, manage-estyle.js chưa có file (404 như trước khi gom)
 				wp_enqueue_script('manage-'.$taxonomy, THEME_URI.'/assets/js/manage-'.$taxonomy.'.js', array('jquery'), '');
 			}
 		}
