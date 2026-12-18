@@ -379,6 +379,10 @@ html.ancho-collapsed #ancho-fixed {
 #nav-container-2 + .toggle-menu .dashicons-arrow-down-alt2 {
 	display: none;
 }
+/* Menu ngang đã được nhớ là thu: ẩn ngay từ lúc tải trang (class gắn từ <head>), tránh nhấp nháy */
+html.hmenu-collapsed #nav-container-2 {
+	display: none;
+}
 #nav-container-2.hide-menu + .toggle-menu .dashicons-arrow-down-alt2 {
 	display: block;
 }
