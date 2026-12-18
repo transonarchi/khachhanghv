@@ -394,9 +394,10 @@ class API {
 		}
 
 		// 1. Lấy cache
+		// Lưu 1/0 thay vì true/false: get_transient trả false khi không có cache nên không phân biệt được "không rỗng"
 		$cached = get_transient($cache_key);
 		if ($cached !== false) {
-			return $cached;
+			return (bool) $cached;
 		}
 
 		try {
@@ -407,8 +408,8 @@ class API {
 			return null;
 		}
 
-		// 3. Lưu cache (10 phút)
-		set_transient($cache_key, $is_empty, 10 * MINUTE_IN_SECONDS);
+		// 3. Lưu cache: không rỗng 10 phút; rỗng chỉ 2 phút để thư mục vừa thêm file sớm hiện đúng
+		set_transient($cache_key, $is_empty ? 1 : 0, $is_empty ? 2 * MINUTE_IN_SECONDS : 10 * MINUTE_IN_SECONDS);
 
 		return $is_empty;
 	}

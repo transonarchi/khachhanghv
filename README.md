@@ -186,7 +186,8 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 ### 4.16.0 – Tăng tốc: nạp media/editor có điều kiện, cache, sắp xếp nhẹ, siết loopback
 - `wp_enqueue_media()` + `wp_enqueue_editor()` chỉ chạy ở trang module mà người dùng được sửa (cap_edit hoặc `manage_options`); front-page, single, trang thường và người chỉ xem không còn nạp TinyMCE/media. Modal "Ghi chú quyền" (có `wp_editor`) chỉ in cho quản trị ở trang module.
 - `theme.users` (danh sách thành viên cho giao diện phân quyền) chỉ truy vấn và in khi `current_user_can('edit_users')`; người khác nhận mảng rỗng, không còn lộ tên/ID thành viên cho mọi người.
-- Drive: cache kết quả "thư mục rỗng" 10 phút (trước 10 giây, chú thích sai là 1 phút); lỗi chặn gọi lại 30 giây.
+- Drive: cache kết quả kiểm tra thư mục: không rỗng 10 phút, rỗng 2 phút (trước 10 giây, chú thích sai là 1 phút; lưu 1/0 để cache cả kết quả "không rỗng"); lỗi chặn gọi lại 30 giây. Nút Drive có thể hiện "rỗng" thêm tối đa 2 phút sau khi thêm file, nút media trễ tối đa 5 phút sau khi upload lên site album.
+- CSS `wp-mediaelement` luôn nạp (audio trả về qua REST ở trang không phải single vẫn có giao diện player). `arrange-item` không còn xóa nhầm phần tử đầu khi ID không có trong danh sách.
 - `media_count`: bỏ qua host không có trong cấu hình site album, timeout 8 giây (trước 30), cache transient 5 phút theo host + danh sách slug, lỗi không cache.
 - Sắp xếp kéo-thả/đẩy lên đầu/xuống cuối (`sort`, `arrange-item` của View_Module và Card_Module) ghi thẳng cột `menu_order` (chỉ khi đổi), không chạy `wp_update_post` và hook `save_post` cho từng phần tử; View_Module nay cũng kiểm tra đúng post type.
 - Bắt buộc đăng nhập: ngoại lệ loopback (REMOTE_ADDR = SERVER_ADDR) chỉ còn cho `wp-cron.php` và loopback scrape của WP (`wp_scrape_key`); trước đây mở mọi request trùng IP. Dev local giờ cũng phải đăng nhập.

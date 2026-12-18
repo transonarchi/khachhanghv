@@ -206,7 +206,8 @@ abstract class View_Module extends Module {
 			return new \WP_Error( 'rest_' . $this->post_type() . '_incorrect', 'Phần tử không hợp lệ.', [ 'status' => 404 ] );
 		}
 
-		unset( $ids[ array_search( $id, $ids ) ] );
+		// Bỏ $id khỏi danh sách (array_search trả false khi không có thì unset nhầm phần tử [0])
+		$ids = array_values( array_diff( array_map( 'absint', (array) $ids ), [ absint( $id ) ] ) );
 
 		if ( 'start' === $direction ) {
 			array_unshift( $ids, $id );
@@ -214,7 +215,7 @@ abstract class View_Module extends Module {
 			array_push( $ids, $id );
 		}
 
-		$this->save_order( array_values( (array) $ids ) );
+		$this->save_order( $ids );
 
 		return $this->ok( [ 'ids' => $ids ], 'Đã sắp xếp' );
 	}

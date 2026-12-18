@@ -27,6 +27,7 @@ class Assets {
 	 * Trang không phải module (front-page, single, tìm kiếm...) không có chỗ nào dùng wp.media/wp.editor.
 	 */
 	public static function needs_editor_media() {
+		// Chỉ gọi từ wp_enqueue_scripts trở về sau (cần main query); kết quả được nhớ suốt request.
 		static $cache = null;
 		if ( null !== $cache ) {
 			return $cache;
@@ -64,10 +65,10 @@ class Assets {
 		wp_register_style( 'select2', THEME_URI.'/libs/select2/dist/css/select2.min.css', [], '4.0.13' );
 		wp_register_style( 'photoswipe', THEME_URI.'/libs/PhotoSwipe/photoswipe.css', [], '5.4.3' );
 
-		$deps = ['bootstrap','dashicons','select2','photoswipe'];
+		// wp-mediaelement luôn nạp: audio/video có thể đến sau qua REST fetchmore, main.js gọi mediaelementplayer()
+		$deps = ['bootstrap','dashicons','select2','photoswipe','wp-mediaelement'];
 		if(is_single()) {
 			$deps[] = 'owlcarousel';
-			$deps[] = 'wp-mediaelement';
 		}
 
 
@@ -137,8 +138,9 @@ class Assets {
 		// Danh sách thành viên chỉ phục vụ giao diện phân quyền (Template_Tags::edit_users_can): chỉ truy vấn và in
 		// cho người có quyền edit_users, người khác nhận mảng rỗng (main.js kiểm tra theme.users.length).
 		$select2_users = [];
-		$users = current_user_can('edit_users') ? get_users(['role'=>'manager']) : [];
-		if(current_user_can('edit_users')) {
+		$can_edit_users = current_user_can('edit_users');
+		$users = $can_edit_users ? get_users(['role'=>'manager']) : [];
+		if($can_edit_users) {
 			$select2_users = [
 				[
 					'id' => '-1',
