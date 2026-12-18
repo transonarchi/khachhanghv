@@ -17,10 +17,10 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 | `inc/class-theme.php` | Nạp các module; tạo role `manager` khi kích hoạt theme |
 | `inc/class-authentication.php` | Bắt buộc đăng nhập toàn site, cho qua REST/AJAX/Cron, chặn index |
 | `inc/class-custom-types.php` | Đăng ký ~64 CPT + taxonomy (mỗi CPT có `capability_type` riêng, `map_meta_cap => true`) |
-| `inc/class-header.php` | Menu quản lý ở header, dựng theo option `menu_top/middle/bottom` |
+| `inc/class-header.php` | Menu quản lý ở header, dựng theo option `menu_top/middle/bottom`: `Header::menu_html()` sinh mọi mục từ bảng `Type_Catalog::MENUS` + `CONTEXTS` (không còn hàm `<slug>_menu()`), `page_menu_html()` dùng chung với dòng MÁY/HẠNG MỤC |
 | `inc/class-api.php` | REST `theme-api/v1/*` dùng chung: phân quyền user, Google Drive, đếm media |
 | `inc/admin/` | Màn hình admin: post type dùng lớp chung `Admin_Post_Types` (`class-admin-post-types.php`: meta box, cột, CSS, lọc nhóm, sắp xếp, ô "Tiêu đề ảnh thumbnail" có nonce), taxonomy dùng lớp chung `Admin_Taxonomies` (`class-admin-taxonomies.php`); file riêng chỉ cho code riêng thật: taxonomy `passwords`, `province`, `hotel_project`; post type `class-admin-duplicate-web-fb.php` (3 module Ảnh), `class-admin-recruitment.php`, `class-admin-xuonggo.php` |
-| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES`: 88 taxonomy admin, mỗi dòng gồm `kind` (`count`/`named`/`plain`/`phone`), nhãn cột, CSS; thêm taxonomy mới = thêm 1 dòng. `Type_Catalog::POST_TYPES`: 73 post type admin, mỗi dòng khai báo `css`, `no_parent_box`, `boxes`, `columns`, `unset_date`, `cat_filter`, `admin_order`, `extra` (xem chú thích trong bảng); thêm post type mới = thêm 1 dòng |
+| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES`: 88 taxonomy admin, mỗi dòng gồm `kind` (`count`/`named`/`plain`/`phone`), nhãn cột, CSS; thêm taxonomy mới = thêm 1 dòng. `Type_Catalog::POST_TYPES`: 73 post type admin, mỗi dòng khai báo `css`, `no_parent_box`, `boxes`, `columns`, `unset_date`, `cat_filter`, `admin_order`, `extra` (xem chú thích trong bảng); thêm post type mới = thêm 1 dòng. `Type_Catalog::MENUS`: 73 mục menu header (thứ tự = thứ tự lựa chọn ở Theme Settings > Sắp xếp menu, `menu-settings.php` lấy nhãn từ đây), mỗi dòng gồm `label`, `ctx` (taxonomy ngữ cảnh: có thì menu có menu con theo term), `cap_base`, `toggle_align`; `Type_Catalog::CONTEXTS`: 17 taxonomy ngữ cảnh (biến toàn cục `current_*`, tham số URL, `sortable` cho Chủ đầu tư); thêm menu mới = thêm 1 dòng |
 | `modules/` | Mỗi chức năng nghiệp vụ 1 thư mục (xem *Kiến trúc module*); REST riêng `theme-api/v1/<slug>/*` |
 | `framework-customizations/extensions/shortcodes/shortcodes/` | Chỉ còn shortcode bố cục của page builder (section, column, text-block...) |
 | `libs/` | Thư viện front-end (Bootstrap 5, Select2, PhotoSwipe, Isotope, Owl, mark.js) |
@@ -192,6 +192,19 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.27.0 – Gom 73 hàm menu header vào một bộ sinh + bảng khai báo (Đợt 4, PR 4)
+- Không đổi hành vi (HTML menu header của mọi vai trò, nút đẩy term, trang Theme Settings > Sắp xếp menu, giá trị option `menu_top/middle/bottom/machines/items` đều giữ nguyên từng ký tự).
+- `Type_Catalog` thêm 2 bảng, sinh bằng script từ code cũ (không gõ tay): `MENUS` (73 dòng, đúng thứ tự `$menus` cũ của `menu-settings.php`: `label`, `ctx`, `cap_base`, `toggle_align`)
+  và `CONTEXTS` (17 taxonomy ngữ cảnh, đúng thứ tự `Header::init_manage_terms()` nạp: biến toàn cục `current_*`, tham số URL `?client=`/`?em=`..., `sortable` chỉ có `passwords`).
+  Trong 73 hàm cũ, 35 là link đơn (`page`), 21 là menu con theo Chủ đầu tư có nút đẩy term (`client`: `ctx` = `passwords`), 17 là menu con theo ngữ cảnh khác (`context`); chúng chỉ khác nhau đúng như bảng.
+- `Header::menu_html( $slug, $def )` dựng 3 kiểu trên (chuỗi HTML chép từng ký tự từ hàm cũ); `Header::page_menu_html()` dùng chung với `card_group_menu()` (dòng MÁY, HẠNG MỤC). 73 hàm `<slug>_menu()` bị xóa (`inc/class-header.php` 2.175 → 275 dòng);
+  17 thuộc tính danh sách term thành 1 mảng `$terms` điền bằng vòng lặp `CONTEXTS` (vẫn 17 truy vấn `get_terms`, cùng thứ tự). `menu_items_html()` thử bảng `MENUS` trước, không có thì thử hàm `<slug>_menu()` (chỗ cắm cho menu đặc biệt về sau), rồi mới bỏ qua và ghi log khi `WP_DEBUG`.
+- `menu-settings.php` lấy danh sách lựa chọn từ `wp_list_pluck( Type_Catalog::MENUS, 'label' )` (129 → 57 dòng); giá trị option đã lưu không đổi vì khóa vẫn là slug.
+- Giữ nguyên 2 điểm lạ có sẵn, ghi thành cấu hình, để sửa riêng ở PR 5: menu DANH BẠ (`contact`) kiểm quyền `read_concepts`/`edit_concepts` (`'cap_base' => 'concept'`) và nút mở menu con của NHÀ THẦU (`cpricing`) có class `align-items-stretch` (`'toggle_align' => 'stretch'`).
+- `Setup::wp_loaded()` chưa đổi: vẫn tự khai báo 17 biến toàn cục `current_*` (trùng với `CONTEXTS`); bộ thử có script kiểm `CONTEXTS` khớp nó.
+- Cập nhật skill `tao-module-moi`, `quy-uoc-module-khachhanghv`, agent `trinh-sat`: thêm module mới chỉ cần 1 dòng trong `Type_Catalog::MENUS` (bỏ bước viết hàm `<slug>_menu()` và sửa `menu-settings.php`).
+- Code: `inc/class-header.php`, `inc/class-type-catalog.php`, `framework-customizations/theme/options/menu-settings.php`.
 
 ### 4.26.0 – Gom lớp admin post type vào một lớp chung + bảng khai báo (Đợt 4, PR 3)
 - Không đổi hành vi (HTML admin, meta box, cột, hàng đợi CSS, thứ tự danh sách, thông báo, post meta sau khi lưu đều giữ nguyên; xem mục "Khác biệt không quan sát được" bên dưới).
