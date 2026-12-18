@@ -336,4 +336,29 @@ abstract class View_Module extends Module {
 		$item += $this->default;
 		return $item;
 	}
+
+	/**
+	 * Tệp $attachment_id có đang là giá trị lưu ở khóa $option của phần tử không?
+	 * Giá trị đơn (file_id, file1...) so bằng; giá trị mảng (images) kiểm tra có nằm trong mảng.
+	 * Các route attachment-delete gọi trước khi wp_delete_attachment để không xóa nhầm tệp của nơi khác.
+	 *
+	 * @param int    $attachment_id ID tệp cần xóa
+	 * @param array  $item_data     Dữ liệu phần tử (kết quả item_data_from_data)
+	 * @param string $option        Khóa lưu tệp trong dữ liệu phần tử
+	 */
+	protected function attachment_in_item( $attachment_id, $item_data, $option ) {
+		$attachment_id = absint( $attachment_id );
+
+		if ( ! $attachment_id || ! is_array( $item_data ) || ! isset( $item_data[ $option ] ) ) {
+			return false;
+		}
+
+		$value = $item_data[ $option ];
+
+		if ( is_array( $value ) ) {
+			return in_array( $attachment_id, array_map( 'absint', $value ), true );
+		}
+
+		return absint( $value ) === $attachment_id;
+	}
 }

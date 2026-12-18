@@ -923,11 +923,15 @@ class HV_Bidfurniture_Family_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
-
 		$data = $this->get_data($client);
-		
 		$bidfurniture_data = $this->item_data_from_data($bidfurniture, $data);
+
+		// Chỉ xóa tệp đang thuộc đúng phần tử này, tránh xóa nhầm tệp bất kỳ trong Media
+		if (!$this->attachment_in_item($attachment_id, $bidfurniture_data, $option)) {
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$deleted = wp_delete_attachment( $attachment_id, true );
 		$bidfurniture_data[$option] = '';
 		$data[$bidfurniture] = $bidfurniture_data;
 		

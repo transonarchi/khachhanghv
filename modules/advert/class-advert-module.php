@@ -523,10 +523,15 @@ class HV_Advert_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
-
 		$data = $this->get_data($version);
 		$advert_data = $this->item_data_from_data($advert, $data);
+
+		// Chỉ xóa tệp đang thuộc đúng phần tử này, tránh xóa nhầm tệp bất kỳ trong Media
+		if (!$this->attachment_in_item($attachment_id, $advert_data, $option)) {
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$deleted = wp_delete_attachment( $attachment_id, true );
 		$advert_data[$option] = '';
 		$data[$advert] = $advert_data;
 		$this->set_data($version, $data);
