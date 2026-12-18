@@ -54,6 +54,10 @@ class Scheduler {
 			}
 			return;
 		}
+		// Đã chuyển sang Action Scheduler: gỡ lịch WP-Cron cũ (nếu có) để không dọn 2 lần.
+		if (wp_next_scheduled('cleanup_temp_files')) {
+			wp_clear_scheduled_hook('cleanup_temp_files');
+		}
 		if (!as_has_scheduled_action('cleanup_temp_files')) {
 			as_schedule_cron_action(
 				strtotime('19:00', current_time('timestamp')), // 17h UTC = 2h sáng giờ Việt Nam
