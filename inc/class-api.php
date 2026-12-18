@@ -472,17 +472,27 @@ class API {
 
 		$items = [];
 
-		if(!empty($slugs)) {
+		if(!empty($slugs) && is_array($slugs) && is_array($hosts)) {
 			foreach ($slugs as $key => $value) {
+				// Bỏ qua phần tử không có host tương ứng hoặc host không nằm trong cấu hình site album
+				if( !isset($hosts[$key]) || !is_string($hosts[$key]) || !isset($site_app[$hosts[$key]]) ) {
+					continue;
+				}
 				$items[$hosts[$key]][] = $value;
 			}
 			$datas = [];
 
 			foreach ($items as $host => $slugs) {
-			
-				//debug_log($site_app[$host]);
 
-				if( isset($site_app[$host]) && $site_app[$host]['name'] && $site_app[$host]['pass'] ) {
+				if( $site_app[$host]['name'] && $site_app[$host]['pass'] ) {
+
+					// Cache 5 phút theo host + danh sách slug; lỗi thì không cache
+					$cache_key = 'media_count_' . md5( $host . '|' . wp_json_encode( $slugs ) );
+					$cached = get_transient($cache_key);
+					if ( false !== $cached ) {
+						$datas[$host] = $cached;
+						continue;
+					}
 
 					$auth = base64_encode($site_app[$host]['name'].":".$site_app[$host]['pass']);
 
@@ -496,17 +506,22 @@ class API {
 							'body' => wp_json_encode([
 								'slugs' => $slugs
 							]),
-							'timeout' => 30,
+							'timeout' => 8,
 						]
 					);
-					
+
 					$data = json_decode(wp_remote_retrieve_body($res), true);
-					$datas[$host] = isset($data['data'])?$data['data']:[];
+					if ( !is_wp_error($res) && 200 === (int) wp_remote_retrieve_response_code($res) && isset($data['data']) ) {
+						$datas[$host] = $data['data'];
+						set_transient($cache_key, $data['data'], 5 * MINUTE_IN_SECONDS);
+					} else {
+						$datas[$host] = [];
+					}
 				}
 			}
-			
+
 			$response['data'] = $datas;
-			
+
 		}
 
 		return new \WP_REST_Response($response, 200);
