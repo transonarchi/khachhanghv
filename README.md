@@ -185,6 +185,10 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.17.1 – Sửa lỗi upload Sự kiện và nút Thư mục Chào thầu tỉnh
+- Sự kiện (`event`): `chunk_upload` không đọc `customer`/`event` từ request nên tệp vào Media Library nhưng không gắn được vào phần tử (kèm cảnh báo PHP). Nay đọc và kiểm tra hai tham số như route update.
+- `cprovince`: nút "Thư mục" dùng `esc_url()` với đường dẫn thư mục trên máy nên link rỗng; nay dùng `openfolder://open?path=` + `esc_attr()` như các module khác.
+
 ### 4.17.0 – Module Xưởng gỗ (dùng chung khách hàng với Thi công đồ gỗ)
 - Thêm module **Xưởng gỗ** (`xuonggo`), giống Thi công đồ gỗ: post type `xuonggo`, taxonomy nhóm `xuonggo_cat` (phân cấp), quyền `read_xuonggos`/`edit_xuonggos`, option admin `posts/xuonggo.php` (box `xuonggo`, các khóa con giữ nguyên không tiền tố như pprogress vì lớp dùng chung đọc đúng các khóa này), menu header "XƯỞNG GỖ" (menu con là danh sách khách hàng, bật trong "Sắp xếp menu"), template trang "Xưởng gỗ" (`xuonggo.php`).
 - **Dùng chung danh sách khách hàng với Thi công đồ gỗ**: taxonomy `ppcustomer` gắn thêm post type `xuonggo`, tham số trang `?ppc=<term_id>`, biến `current_ppcustomer`, menu con liệt kê các term `ppcustomer`. Không có `xgcustomer`/`?xgc=`. Hệ quả: xóa một khách ở Khách hàng đồ gỗ thì mất luôn dữ liệu Xưởng gỗ của khách đó.

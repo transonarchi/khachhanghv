@@ -87,6 +87,21 @@ class HV_Event_Module extends \HomeViet\Modules\View_Module
 			'msg' => ''
 		];
 
+		// Trước đây không đọc customer/event nên tệp vào Media Library nhưng không gắn được vào phần tử
+		$customer = $request->has_param('customer')?absint($request->get_param('customer')):0;
+		$event = $request->has_param('event')?absint($request->get_param('event')):0;
+
+		$customer_term = get_term_by( 'term_id', $customer, 'customer' );
+		$event_post = get_post($event);
+
+		if ($customer_term === false) {
+			return $this->error( 'rest_customer_not_found', 'Chủ đầu tư không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		if (!$event_post || $event_post->post_type !== 'event') {
+			return $this->error( 'rest_event_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
+		}
+
 		$chunk = $this->receive_chunk($request);
 		if (is_wp_error($chunk)) {
 			return $chunk;
