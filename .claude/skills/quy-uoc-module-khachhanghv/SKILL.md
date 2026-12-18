@@ -20,7 +20,8 @@ description: Quy ước module của theme WordPress khachhanghv (cấu trúc, k
 | `inc/modules/class-custom-links.php`, `class-applied-contents.php` | Link tùy ý và nút "1".."5" gắn bằng hook cho mọi module, module mới tự có |
 | `inc/class-custom-types.php` | Đăng ký mọi post type + taxonomy |
 | `inc/class-header.php` | Menu header, mỗi mục là hàm `<slug>_menu()` |
-| `inc/admin/` | Màn hình admin từng post type/taxonomy |
+| `inc/admin/` | Màn hình admin từng post type; taxonomy dùng lớp chung `Admin_Taxonomies` |
+| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES` (mỗi taxonomy 1 dòng: kind, nhãn cột, CSS) cho admin taxonomy |
 | `framework-customizations/theme/options/` | Option Unyson: `posts/<slug>.php`, `menu-settings.php` |
 | `inc/class-machines.php` + `modules/may/` | MÁY 01..18 sinh bằng vòng lặp, thêm máy = tăng `Machines::COUNT` |
 | `inc/class-migrations.php` | Migration một lần, option `hv_db_version` |
@@ -49,7 +50,7 @@ Với slug `abc` (chữ thường, không dấu, không gạch; kiểm tra chưa
 | Option admin | khóa `abc_*` trong `framework-customizations/theme/options/posts/abc.php` (box khóa `abc`, tiêu đề "Thông mặc định") |
 | Page template | `abc.php` (ảo, tên hiển thị = `title` trong `module.php`) |
 | Menu header | hàm `abc_menu()` trong `Header`, mục `'abc' => 'TÊN IN HOA'` trong `menu-settings.php` |
-| Admin | `inc/admin/class-admin-abc.php` (lớp `Admin_Abc`), `class-admin-abc_cat.php` |
+| Admin | `inc/admin/class-admin-abc.php` (lớp `Admin_Abc`); taxonomy `abc_cat` khai báo 1 dòng trong `Type_Catalog::TAXONOMIES` |
 | CSS admin | `assets/css/admin-abc.css`, `assets/css/manage-abc_cat.css` |
 | REST | `theme-api/v1/abc/*`, khai báo bằng `$this->route()` |
 | Meta trạng thái | `_abc_removed`, `_abc_hide` |

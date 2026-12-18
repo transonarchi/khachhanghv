@@ -28,8 +28,10 @@ Module giống hệt một module cũ mà chưa có family thì báo Kiến trú
       `public => false`, `show_admin_column => true`, `rewrite => false`.
 - [ ] **2. `inc/admin/class-admin-abc.php`** (mới): lớp `Admin_Abc` chép từ module mẫu, đổi slug.
       Thêm nonce cho ô `thumbnail_title` (mẫu cũ thiếu).
-- [ ] **3. `inc/admin/class-admin-abc_cat.php`** (mới): lớp `Admin_Abc_Cat`, chép từ mẫu.
-- [ ] **4. `inc/admin/class-admin.php`**: thêm 2 dòng `require_once THEME_DIR.'/inc/admin/class-admin-abc.php';` và `..._cat.php` cạnh module mẫu.
+- [ ] **3. `inc/class-type-catalog.php`**: thêm 1 dòng vào `TAXONOMIES` cho `abc_cat` (cạnh module mẫu), cùng `kind` với nhóm của module mẫu
+      (`count` cho Card_Module/family dconstruction; `named` + `name` cho module View có nhóm). Không còn file `class-admin-abc_cat.php`;
+      cột, slug tự động và CSS `manage-abc_cat.css` do `Admin_Taxonomies` lo.
+- [ ] **4. `inc/admin/class-admin.php`**: thêm 1 dòng `require_once THEME_DIR.'/inc/admin/class-admin-abc.php';` cạnh module mẫu (chỉ lớp post type).
 - [ ] **5. `assets/css/admin-abc.css`** (mới): `#newabc_cat_parent { display: none; }`.
 - [ ] **6. `assets/css/manage-abc_cat.css`** (mới): ẩn ô mô tả/slug/parent của màn hình nhóm, chép từ mẫu.
 - [ ] **7. `framework-customizations/theme/options/posts/abc.php`** (mới): option Unyson, box khóa `abc`, mọi khóa `abc_*`.
@@ -66,7 +68,7 @@ Link tùy ý và nút 1..5 (tự gắn bằng hook; tắt bằng `'applied_conte
 ## Kiểm tra
 ```bash
 php -l inc/class-custom-types.php inc/class-header.php inc/admin/class-admin.php inc/admin/class-admin-abc.php \
-  inc/admin/class-admin-abc_cat.php modules/abc/module.php framework-customizations/theme/options/posts/abc.php \
+  inc/class-type-catalog.php modules/abc/module.php framework-customizations/theme/options/posts/abc.php \
   framework-customizations/theme/options/menu-settings.php
 grep -rln "abc" inc modules framework-customizations assets/css style.css README.md   # đủ các file trong checklist
 grep -n "<slug_mẫu>" <các file mới>                                                     # không còn sót slug của module mẫu
