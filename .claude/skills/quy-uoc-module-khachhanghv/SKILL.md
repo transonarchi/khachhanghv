@@ -21,7 +21,7 @@ description: Quy ước module của theme WordPress khachhanghv (cấu trúc, k
 | `inc/class-custom-types.php` | Đăng ký mọi post type + taxonomy |
 | `inc/class-header.php` | Menu header: `Header::menu_html()` dựng mọi mục từ bảng `Type_Catalog::MENUS` + `CONTEXTS` (không còn hàm `<slug>_menu()`) |
 | `inc/admin/` | Post type dùng lớp chung `Admin_Post_Types` (bảng `Type_Catalog::POST_TYPES`), taxonomy dùng `Admin_Taxonomies`; file riêng chỉ cho code riêng (khóa `extra`) |
-| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES` (mỗi taxonomy 1 dòng: kind, nhãn cột, CSS) cho admin taxonomy; `POST_TYPES` (mỗi post type 1 dòng: CSS, meta box gỡ, cột, lọc nhóm, sắp xếp, code riêng `extra`; do `Admin_Post_Types` lo, kể cả ô "Tiêu đề ảnh thumbnail"); `MENUS` (mỗi mục menu header 1 dòng: nhãn, ngữ cảnh `ctx`, `cap_base`, `toggle_align`; thứ tự = thứ tự Sắp xếp menu) và `CONTEXTS` (17 taxonomy ngữ cảnh: biến toàn cục, tham số URL) |
+| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES` (mỗi taxonomy 1 dòng: kind, nhãn cột, CSS) cho admin taxonomy; `POST_TYPES` (mỗi post type 1 dòng: CSS, meta box gỡ, cột, lọc nhóm, sắp xếp, code riêng `extra`; do `Admin_Post_Types` lo, kể cả ô "Tiêu đề ảnh thumbnail"); `MENUS` (mỗi mục menu header 1 dòng: nhãn, ngữ cảnh `ctx`; quyền xem luôn là `read_<slug>s`/`edit_<slug>s`; thứ tự = thứ tự Sắp xếp menu) và `CONTEXTS` (17 taxonomy ngữ cảnh: biến toàn cục, tham số URL) |
 | `framework-customizations/theme/options/` | Option Unyson: `posts/<slug>.php`, `menu-settings.php` |
 | `inc/class-machines.php` + `modules/may/` | MÁY 01..18 sinh bằng vòng lặp, thêm máy = tăng `Machines::COUNT` |
 | `inc/class-migrations.php` | Migration một lần, option `hv_db_version` |

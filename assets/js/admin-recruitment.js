@@ -34,6 +34,11 @@ window.addEventListener('DOMContentLoaded', function(){
 						not_exists = true;
 					}
 				},
+				error: function() {
+					// Nonce hết hạn (403) hoặc lỗi mạng: không chặn lưu, máy chủ vẫn chuyển nháp nếu trùng.
+					msgrecruitment_note_el.html('Không kiểm tra được trùng số điện thoại (có thể phiên đã hết hạn, hãy tải lại trang).');
+					not_exists = true;
+				},
 				complete: function() {
 					phone_number_el.prop('disabled', false);
 				}

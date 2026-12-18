@@ -46,7 +46,7 @@ Module giống hệt một module cũ mà chưa có family thì báo Kiến trú
       family dconstruction (menu con theo chủ đầu tư, có nút đẩy term): `'abc' => [ 'label' => 'ABC', 'ctx' => 'passwords' ],`;
       module theo ngữ cảnh khác thì `ctx` là taxonomy ngữ cảnh có sẵn trong `CONTEXTS` (vd `'ctx' => 'version'`). Ngữ cảnh mới (hiếm) thì thêm 1 dòng `CONTEXTS`
       (`global`, `param`) và cả biến toàn cục + tham số URL trong `Setup::wp_loaded()` (chưa dùng chung bảng).
-      Quyền xem menu mặc định `read_abcs || edit_abcs` (khóa `cap_base` chỉ dùng khi phải kiểm quyền module khác). Không còn viết hàm `abc_menu()` trong `Header`.
+      Quyền xem menu luôn là `read_abcs || edit_abcs`. Không còn viết hàm `abc_menu()` trong `Header`.
 - [ ] **9.** (đã bỏ) `framework-customizations/theme/options/menu-settings.php` không còn phải sửa: danh sách lựa chọn tự lấy nhãn từ `Type_Catalog::MENUS`.
 - [ ] **10. `modules/abc/module.php`** (mới):
       ```php
