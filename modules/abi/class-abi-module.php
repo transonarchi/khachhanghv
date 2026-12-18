@@ -691,6 +691,7 @@ class HV_Abi_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($abi_file_id!=0)?$abi_file_id:'',
 		];
 
+
 		if($new_abi_data['file_id']=='' || $new_abi_data['file_id']==0) {
 			if(isset($abi_data['file_id']) && $abi_data['file_id']) wp_delete_attachment($abi_data['file_id'], true);
 		}
@@ -738,6 +739,8 @@ class HV_Abi_Module extends \HomeViet\Modules\View_Module
 			$attach_id = $chunk['attach_id'];
 
 			if(!($attach_id instanceof \WP_Error)) {
+
+				$data = $this->get_data($abi_type);
 
 				$abi_data = $this->item_data_from_data($abi, $data);
 
