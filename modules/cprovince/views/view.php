@@ -244,7 +244,7 @@ if($cpricing_cats && $current_client) {
 											<a class="btn btn-sm btn-primary btn-shadow fw-bold me-1" href="<?=esc_url($default_data['url'])?>" target="_blank">Gốc</a>
 											<?php } ?>
 											<?php if($default_data['pcpath']) { ?>
-											<a class="btn btn-sm btn-primary btn-shadow fw-bold me-1" href="<?=esc_url($default_data['pcpath'])?>" target="_blank">Thư mục</a>
+											<a class="btn btn-sm btn-primary btn-shadow fw-bold me-1" href="openfolder://open?path=<?=esc_attr($default_data['pcpath'])?>" target="_blank">Thư mục</a>
 											<?php } ?>
 										</div>
 									</div>
