@@ -156,6 +156,9 @@ class HV_Contract_Module extends \HomeViet\Modules\View_Module
 			'file10' => $contract_file10,
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_contract_data = $this->guard_item_attachments($new_contract_data, $contract_data, [], ['file1', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'file9', 'file10']);
+
 		$data[$client] = $new_contract_data;
 
 		$this->set_data( $contract, $data );
@@ -734,10 +737,15 @@ class HV_Contract_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
-
 		$data = $this->get_data($contract);
 		$contract_data = $this->item_data_from_data($client, $data);
+
+		// Chỉ xóa tệp đang thuộc đúng phần tử này, tránh xóa nhầm tệp bất kỳ trong Media
+		if (!$this->attachment_in_item($attachment_id, $contract_data, $option)) {
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		$contract_data[$option] = '';
 		$data[$client] = $contract_data;
 		$this->set_data($contract, $data);

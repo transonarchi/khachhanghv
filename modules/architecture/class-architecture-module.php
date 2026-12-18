@@ -108,10 +108,15 @@ class HV_Architecture_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
-
 		$data = $this->get_data($aproject);
 		$architecture_data = $this->item_data_from_data($architecture, $data);
+
+		// Chỉ xóa tệp đang thuộc đúng phần tử này, tránh xóa nhầm tệp bất kỳ trong Media
+		if (!$this->attachment_in_item($attachment_id, $architecture_data, $option)) {
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		$architecture_data[$option] = '';
 		$data[$architecture] = $architecture_data;
 		$this->set_data($aproject, $data);
@@ -1008,6 +1013,9 @@ class HV_Architecture_Module extends \HomeViet\Modules\View_Module
 			'file9' => $architecture_file9,
 			'file10' => $architecture_file10,
 		];
+
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_data = $this->guard_item_attachments($new_data, $architecture_data, [], ['file1', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'file9', 'file10']);
 
 		$data[$architecture] = $new_data;
 

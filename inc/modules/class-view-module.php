@@ -232,8 +232,12 @@ abstract class View_Module extends Module {
 	 * để trình duyệt tải tiếp phần còn thiếu khi upload bị gián đoạn.
 	 */
 	public function check_uploaded_chunks( \WP_REST_Request $request ) {
-		$upload_id = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $request->get_param( 'uploadId' ) );
+		$upload_id = $this->chunk_key( $request->get_param( 'uploadId' ) );
 		$chunks    = [];
+
+		if ( $upload_id === '' ) {
+			return $this->ok( [ 'chunks' => $chunks ] );
+		}
 
 		foreach ( (array) glob( CHUNK_TEMP_DIR . $upload_id . '.part*' ) as $file ) {
 			if ( preg_match( '/\.part(\d+)$/', $file, $m ) ) {
@@ -335,5 +339,267 @@ abstract class View_Module extends Module {
 		$item = isset( $data[ $id ] ) ? $data[ $id ] : $this->default;
 		$item += $this->default;
 		return $item;
+	}
+
+	/**
+	 * Tệp $attachment_id có đang là giá trị lưu ở khóa $option của phần tử không?
+	 * Giá trị đơn (file_id, file1...) so bằng; giá trị mảng (images) kiểm tra có nằm trong mảng.
+	 * Các route attachment-delete gọi trước khi maybe_delete_attachment để không xóa nhầm tệp của nơi khác.
+	 *
+	 * @param int    $attachment_id ID tệp cần xóa
+	 * @param array  $item_data     Dữ liệu phần tử (kết quả item_data_from_data)
+	 * @param string $option        Khóa lưu tệp trong dữ liệu phần tử
+	 */
+	protected function attachment_in_item( $attachment_id, $item_data, $option ) {
+		$attachment_id = absint( $attachment_id );
+
+		if ( ! $attachment_id || ! is_array( $item_data ) || ! isset( $item_data[ $option ] ) ) {
+			return false;
+		}
+
+		$value = $item_data[ $option ];
+
+		if ( is_array( $value ) ) {
+			return in_array( $attachment_id, array_map( 'absint', $value ), true );
+		}
+
+		return absint( $value ) === $attachment_id;
+	}
+
+	/**
+	 * Khóa tên file tạm của 1 lần upload chia nhỏ: md5( u{ID người dùng}_{uploadId} ).
+	 * Có ID người dùng để mảnh của 2 người tải cùng tệp không trộn nhau; md5 để tên file luôn
+	 * ngắn (uploadId là base64 của tên tệp, tiếng Việt có thể dài quá 255 ký tự). '' nếu uploadId rỗng.
+	 * receive_chunk và check_uploaded_chunks (kể cả của cprogress) phải dùng chung hàm này.
+	 */
+	public function chunk_key( $raw_upload_id ) {
+		$clean = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $raw_upload_id );
+
+		return $clean === '' ? '' : md5( 'u' . get_current_user_id() . '_' . $clean );
+	}
+
+	/** Xóa mọi mảnh .part của 1 lần upload (khi thiếu mảnh/ghép lỗi để lần chọn lại tệp bắt đầu sạch). */
+	protected function discard_chunks( $upload_id ) {
+		foreach ( (array) glob( CHUNK_TEMP_DIR . $upload_id . '.part*' ) as $part ) {
+			@unlink( $part );
+		}
+	}
+
+	/**
+	 * Người dùng hiện tại có được xóa HẲN tệp $attachment_id khỏi Media không?
+	 * Chỉ người có manage_options hoặc chính người đã tải tệp lên (post_author); tệp của người khác
+	 * chỉ được gỡ khỏi phần tử (xem maybe_delete_attachment).
+	 */
+	protected function can_delete_attachment( $attachment_id ) {
+		$attachment_id = absint( $attachment_id );
+		$post          = $attachment_id ? get_post( $attachment_id ) : null;
+
+		if ( ! $post || 'attachment' !== $post->post_type ) {
+			return false;
+		}
+
+		return current_user_can( 'manage_options' ) || (int) $post->post_author === get_current_user_id();
+	}
+
+	/**
+	 * Xóa hẳn tệp khi được phép (can_delete_attachment); không được phép thì không làm gì và trả 'unlinked'
+	 * để route coi là thành công (ID vẫn được gỡ khỏi dữ liệu phần tử, tệp còn trong Media).
+	 * Trả WP_Post khi đã xóa, false khi tệp không tồn tại/xóa lỗi (giống wp_delete_attachment).
+	 * Mọi chỗ xóa tệp trong module phải gọi hàm này, không gọi wp_delete_attachment trực tiếp.
+	 */
+	protected function maybe_delete_attachment( $attachment_id ) {
+		$attachment_id = absint( $attachment_id );
+
+		if ( ! $attachment_id ) {
+			return false;
+		}
+
+		if ( ! $this->can_delete_attachment( $attachment_id ) ) {
+			return get_post_type( $attachment_id ) === 'attachment' ? 'unlinked' : false;
+		}
+
+		return wp_delete_attachment( $attachment_id, true );
+	}
+
+	/**
+	 * Giá trị đơn của khóa tệp (file_id, file1...) nhận từ route update.
+	 * Giữ nguyên nếu rỗng/0 (người dùng gỡ tệp) hoặc bằng giá trị đang lưu; khác đi thì
+	 * $allow_new = false (tệp chỉ vào qua chunk_upload, đã ghi thẳng vào dữ liệu) => giữ giá trị cũ;
+	 * $allow_new = true (tệp chọn từ wp.media) => nhận nếu là attachment hợp lệ (của ai cũng được), ngược lại giữ giá trị cũ.
+	 */
+	protected function sanitize_attachment_field( $new, $old, $allow_new = false ) {
+		$new_id = is_scalar( $new ) ? absint( $new ) : 0;
+		$old_id = is_scalar( $old ) ? absint( $old ) : 0;
+
+		if ( ! $new_id ) {
+			return is_scalar( $new ) ? $new : '';
+		}
+
+		if ( $new_id === $old_id || ( $allow_new && 'attachment' === get_post_type( $new_id ) ) ) {
+			return $new_id;
+		}
+
+		return $old;
+	}
+
+	/**
+	 * Danh sách ID tệp (images) chọn từ wp.media nhận từ route update: giữ ID đang lưu,
+	 * ID mới chỉ nhận khi là attachment hợp lệ; giữ thứ tự của $new, bỏ trùng.
+	 * $new rỗng (xóa hết) trả về như cũ; không phải mảng mà có giá trị thì giữ danh sách cũ.
+	 */
+	protected function sanitize_attachment_list( $new, $old ) {
+		if ( empty( $new ) ) {
+			return $new;
+		}
+
+		if ( ! is_array( $new ) ) {
+			return $old;
+		}
+
+		$old_ids = array_map( 'absint', (array) $old );
+		$result  = [];
+
+		foreach ( $new as $id ) {
+			$id = absint( $id );
+			if ( $id && ! in_array( $id, $result, true ) && ( in_array( $id, $old_ids, true ) || 'attachment' === get_post_type( $id ) ) ) {
+				$result[] = $id;
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Áp các quy tắc trên cho dữ liệu phần tử mới ($new) trước khi lưu, so với dữ liệu đang lưu ($old).
+	 * Gọi ngay sau khi dựng mảng $new_<slug>_data ở route update (xem B1 trong changelog 4.15.1).
+	 *
+	 * @param array $upload_keys Khóa chỉ vào qua chunk_upload (file_id, attachment_id): không nhận ID mới từ request
+	 * @param array $pick_keys   Khóa chọn từ wp.media (file1.., contract, images): giá trị đơn hoặc mảng, ID mới phải là attachment hợp lệ
+	 */
+	protected function guard_item_attachments( array $new, $old, array $upload_keys = [], array $pick_keys = [] ) {
+		$old = is_array( $old ) ? $old : [];
+
+		foreach ( $upload_keys as $key ) {
+			if ( array_key_exists( $key, $new ) ) {
+				$new[ $key ] = $this->sanitize_attachment_field( $new[ $key ], isset( $old[ $key ] ) ? $old[ $key ] : '' );
+			}
+		}
+
+		foreach ( $pick_keys as $key ) {
+			if ( ! array_key_exists( $key, $new ) ) {
+				continue;
+			}
+
+			$old_value = isset( $old[ $key ] ) ? $old[ $key ] : '';
+			$new[ $key ] = is_array( $new[ $key ] ) || is_array( $old_value )
+				? $this->sanitize_attachment_list( $new[ $key ], $old_value )
+				: $this->sanitize_attachment_field( $new[ $key ], $old_value, true );
+		}
+
+		return $new;
+	}
+
+	/** Số mảnh tối đa của 1 lần upload chia nhỏ: JS chia mảnh 2MB nên 2000 mảnh ~ 4GB. */
+	const CHUNK_MAX_TOTAL = 2000;
+
+	/**
+	 * Nhận 1 mảnh của upload chia nhỏ (route <slug>/chunk_upload); ở mảnh cuối thì ghép các mảnh
+	 * và đưa file vào Media Library. Thay cho thân chunk_upload từng được chép ở 24 module.
+	 * Module gọi phải tự kiểm tra quyền/ngữ cảnh (chủ đầu tư, phần tử) trước khi gọi.
+	 *
+	 * Tham số request: uploadId, chunkIndex, totalChunks, fileName, file (mảnh).
+	 *
+	 * @param \WP_REST_Request $request
+	 * @param int $post_parent Bài cha của attachment (mặc định 0)
+	 * @return \WP_Error|null|array
+	 *   - WP_Error: tham số sai, đuôi file không cho phép, không lưu/ghép được mảnh...
+	 *   - null: đã nhận mảnh, chưa phải mảnh cuối
+	 *   - ['attach_id' => int|\WP_Error, 'file_name' => string]: đã ghép xong và sideload (attach_id là WP_Error nếu sideload lỗi)
+	 */
+	protected function receive_chunk( \WP_REST_Request $request, $post_parent = 0 ) {
+		$upload_id    = $this->chunk_key( $request->get_param( 'uploadId' ) );
+		$chunk_index  = intval( $request->get_param( 'chunkIndex' ) );
+		$total_chunks = intval( $request->get_param( 'totalChunks' ) );
+		$file_name    = sanitize_file_name( (string) $request->get_param( 'fileName' ) );
+
+		if ( $upload_id === '' || $total_chunks < 1 || $total_chunks > self::CHUNK_MAX_TOTAL
+			|| $chunk_index < 0 || $chunk_index >= $total_chunks ) {
+			return $this->error( 'rest_invalid_chunk', 'Thông tin mảnh tải lên không hợp lệ.', 400 );
+		}
+
+		// BẢO MẬT: kiểm tra đuôi file TRƯỚC khi ghép. File ghép nằm trong uploads/combine/ (public),
+		// nếu nhận cả .php thì có thể bị thực thi. wp_check_filetype dùng danh sách MIME WordPress cho phép.
+		$filetype = wp_check_filetype( $file_name );
+		if ( empty( $filetype['ext'] ) ) {
+			return $this->error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', 415 );
+		}
+
+		$files = $request->get_file_params();
+		$tmp   = isset( $files['file']['tmp_name'] ) ? $files['file']['tmp_name'] : '';
+		if ( ! $tmp || ! move_uploaded_file( $tmp, CHUNK_TEMP_DIR . $upload_id . '.part' . $chunk_index ) ) {
+			return $this->error( 'rest_chunk_save_failed', 'Không lưu được mảnh tải lên.', 500 );
+		}
+
+		if ( $chunk_index + 1 !== $total_chunks ) {
+			return null;
+		}
+
+		// Mảnh cuối: phải đủ mọi mảnh mới ghép
+		$parts = [];
+		for ( $i = 0; $i < $total_chunks; $i++ ) {
+			$part = CHUNK_TEMP_DIR . $upload_id . '.part' . $i;
+			if ( ! is_file( $part ) ) {
+				$this->discard_chunks( $upload_id );
+				return $this->error( 'rest_chunk_missing', 'Thiếu mảnh tải lên, vui lòng tải lại tệp.', 400 );
+			}
+			$parts[] = $part;
+		}
+
+		// Tên tạm duy nhất để 2 người tải file trùng tên cùng lúc không ghi đè nhau;
+		// 'name' gửi cho sideload vẫn là tên gốc để Media Library giữ tên đẹp.
+		$final_path = COMBINE_DIR . $upload_id . '_' . wp_generate_password( 8, false ) . '.' . $filetype['ext'];
+		$out        = fopen( $final_path, 'wb' );
+		if ( ! $out ) {
+			$this->discard_chunks( $upload_id );
+			return $this->error( 'rest_chunk_combine_failed', 'Không ghép được tệp tải lên.', 500 );
+		}
+
+		foreach ( $parts as $part ) {
+			$in = fopen( $part, 'rb' );
+			if ( ! $in || stream_copy_to_stream( $in, $out ) === false ) {
+				if ( $in ) {
+					fclose( $in );
+				}
+				fclose( $out );
+				@unlink( $final_path );
+				$this->discard_chunks( $upload_id );
+				return $this->error( 'rest_chunk_combine_failed', 'Không ghép được tệp tải lên.', 500 );
+			}
+			fclose( $in );
+		}
+		fclose( $out );
+
+		foreach ( $parts as $part ) {
+			@unlink( $part );
+		}
+
+		// ĐĂNG KÝ FILE VÀO MEDIA LIBRARY
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+
+		$attach_id = media_handle_sideload( [
+			'name'     => $file_name,
+			'type'     => $filetype['type'],
+			'tmp_name' => $final_path,
+			'error'    => 0,
+			'size'     => filesize( $final_path ),
+		], absint( $post_parent ) );
+
+		if ( is_wp_error( $attach_id ) && file_exists( $final_path ) ) {
+			@unlink( $final_path ); // không để file rác/nguy hiểm nằm lại trong combine/
+		}
+
+		return [ 'attach_id' => $attach_id, 'file_name' => $file_name ];
 	}
 }

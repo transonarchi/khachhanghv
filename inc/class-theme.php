@@ -86,6 +86,8 @@ class Theme {
 
 	public function theme_deactivation() {
 		remove_role( 'manager' );
+		// Gỡ lịch WP-Cron dọn tệp tạm để không còn sự kiện mồ côi khi đổi theme
+		wp_clear_scheduled_hook( 'cleanup_temp_files' );
 	}
 
 	public static function instance() {

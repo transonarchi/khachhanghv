@@ -113,11 +113,15 @@ class HV_Connection_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_attachment_not_found', 'Tệp tin không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$deleted = wp_delete_attachment( $attachment_id, true );
-
 		$data = $this->get_data($ocontractor);
-		
 		$connection_data = $this->item_data_from_data($connection, $data);
+
+		// Chỉ xóa tệp đang thuộc đúng phần tử này, tránh xóa nhầm tệp bất kỳ trong Media
+		if (!$this->attachment_in_item($attachment_id, $connection_data, $option)) {
+			return $this->error( 'rest_attachment_not_found', 'Tệp tin không thuộc phần tử này hoặc đã bị xóa trước đó.', 404 );
+		}
+
+		$deleted = $this->maybe_delete_attachment($attachment_id);
 		
 		if ($option=='images') {
 			$images = $connection_data['images'];
@@ -760,8 +764,11 @@ class HV_Connection_Module extends \HomeViet\Modules\View_Module
 			'file_id' => ($connection_file_id!=0)?$connection_file_id:'',
 		];
 
+		// B1: tệp chỉ nhận ID đang lưu / ID hợp lệ của chính người dùng, không nhận ID tùy ý từ request
+		$new_connection_data = $this->guard_item_attachments($new_connection_data, $connection_data, ['file_id'], ['file1', 'file2', 'file3', 'file4', 'file5', 'images']);
+
 		if($new_connection_data['file_id']=='' || $new_connection_data['file_id']==0) {
-			if(isset($connection_data['file_id']) && $connection_data['file_id']) wp_delete_attachment($connection_data['file_id'], true);
+			if(isset($connection_data['file_id']) && $connection_data['file_id']) $this->maybe_delete_attachment($connection_data['file_id']);
 		}
 
 		$data[$connection] = $new_connection_data;
@@ -796,57 +803,21 @@ class HV_Connection_Module extends \HomeViet\Modules\View_Module
 			return $this->error( 'rest_connection_not_found', 'Phần tử không tồn tại hoặc đã bị xóa trước đó.', 404 );
 		}
 
-		$uploadId = preg_replace('/[^a-zA-Z0-9_]/', '', $request->get_param('uploadId'));
-		$chunkIndex = intval($request->get_param('chunkIndex'));
-		$totalChunks = intval($request->get_param('totalChunks'));
-		$fileName = sanitize_file_name($request->get_param('fileName'));
-		// BẢO MẬT: kiểm tra đuôi file TRƯỚC khi ghép. File ghép nằm trong uploads/combine/ (public),
-		// nếu nhận cả .php thì có thể bị thực thi. wp_check_filetype dùng danh sách MIME WordPress cho phép.
-		$hv_filetype = wp_check_filetype( $fileName );
-		if ( empty( $hv_filetype['ext'] ) ) {
-			return $this->error( 'rest_invalid_file_type', 'Định dạng tệp không được phép tải lên.', 415 );
+		$chunk = $this->receive_chunk($request);
+		if (is_wp_error($chunk)) {
+			return $chunk;
 		}
 
-		$target = CHUNK_TEMP_DIR.$uploadId.'.part'.$chunkIndex;
-		@move_uploaded_file($request->get_file_params()['file']['tmp_name'], $target);
-
-		// Ghép nếu là chunk cuối
-		if ($chunkIndex + 1 == $totalChunks) {
-			$final_path = COMBINE_DIR.$fileName;
-			$out = fopen($final_path, 'wb');
-			for ($i = 0; $i < $totalChunks; $i++) {
-				$chunk_path = CHUNK_TEMP_DIR.$uploadId.'.part'.$i;
-				fwrite($out, file_get_contents($chunk_path));
-				unlink($chunk_path);
-			}
-			fclose($out);
-
-			// ĐĂNG KÝ FILE VÀO MEDIA LIBRARY
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-
-			$filetype = wp_check_filetype($fileName, null);
-
-			$file = [
-				'name'     => $fileName, // ex: wp-header-logo.png
-				'type'     => $filetype['type'],
-				'tmp_name' => $final_path,
-				'error'    => 0,
-				'size'     => filesize( $final_path ),
-			];
-
-			// Move the temporary file into the uploads directory.
-			$attach_id = media_handle_sideload( $file, 0 );
-			if ( is_wp_error( $attach_id ) && isset( $final_path ) && file_exists( $final_path ) ) {
-				@unlink( $final_path ); // không để file rác/nguy hiểm nằm lại trong combine/
-			}
+		// Mảnh cuối: receive_chunk đã ghép và đưa tệp vào Media Library
+		if ($chunk !== null) {
+			$fileName = $chunk['file_name'];
+			$attach_id = $chunk['attach_id'];
 
 			if(!($attach_id instanceof \WP_Error)) {
 				$data = $this->get_data($ocontractor);
 				$connection_data = $this->item_data_from_data($connection, $data);
 
-				if($connection_data['file_id']) wp_delete_attachment($connection_data['file_id'], true);
+				if($connection_data['file_id']) $this->maybe_delete_attachment($connection_data['file_id']);
 
 				$connection_data['file_id'] = $attach_id;
 
