@@ -200,7 +200,7 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 - Khác biệt khai báo ở khóa `family` trong `module.php` (xem `HV_Branding_Family_Module::FAMILY_DEFAULTS`): `control_layout` (`inline` cservice | `rows` branding: nút Gốc/Slides/Thư mục),
   `content_formatter` (`format` branding | `the_content` cservice: popover "ÁP DỤNG"), `editor_height` (branding 560, cservice 600). Khóa lạ bị báo `_doing_it_wrong` (`check_family_keys()`).
 - Hàm `update_item`/`item_toggle`/`item_toggle_hide` thay `update_<slug>`/`<slug>_toggle[_hide]` (chỉ dùng làm callback route). Lấy bản cservice làm gốc, giữ nút "File" xanh (`$default_files`) của cservice, branding vốn đã có.
-- Khác biệt vụn còn lại ở JS branding: thứ tự hai lệnh khi mở modal sửa nhanh (`$body.html('Đang tải...')` rồi/trước `$button.prop('disabled')`), không ảnh hưởng kết quả; `assets.version` 1.0 -> 1.1 để làm mới cache.
+- Khác biệt vụn còn lại ở JS branding: khi mở modal sửa nhanh, mẫu dùng `$body.text('Đang tải...')` thay cho `$body.html(...)` (chuỗi hằng nên DOM như nhau) và đặt lệnh này trước `$button.prop('disabled')`; không ảnh hưởng kết quả. JS nay in inline nên không cần đổi `assets.version`.
 - Code: `modules/_shared/families/branding/class-branding-family.php`, `view.php`, `modules/_shared/js/branding-family.js`, `modules/{branding,cservice}/module.php`.
 
 ### 4.21.0 – Gom Quy cách, Cộng sự, SPEC Ngoại thất, SPEC Nội thất thành nhóm `abi` (Đợt 3, nhóm 5)
