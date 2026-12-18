@@ -2,7 +2,7 @@
 namespace HomeViet;
 
 /**
- * Nhóm module "HẠNG MỤC" (17 hạng mục nội thất, danh sách trong build_slugs()).
+ * Nhóm module "HẠNG MỤC" (23 hạng mục nội thất, danh sách trong build_slugs()).
  *
  * Mỗi hạng mục là 1 module kiểu thẻ giống hệt MÁY 01 (cấu hình như "Bộ sưu tập" - collection): post type <slug>,
  * taxonomy <slug>_cat, quyền read_<slug>s / edit_<slug>s, option admin <slug>_*, template trang "<slug>.php".
@@ -45,6 +45,12 @@ final class Building_Items extends Card_Group {
 			'dtuong'        => 'Diện tường',
 			'anhsang'       => 'Ánh sáng',
 			'camera'        => 'Camera',
+			'giuongngu'     => 'Giường ngủ',
+			'tuquanao'      => 'Tủ quần áo',
+			'dao'           => 'Đảo',
+			'tulung'        => 'Tủ lửng',
+			'xonghoi'       => 'Xông hơi',
+			'matbang'       => 'Mặt bằng',
 		];
 	}
 }
