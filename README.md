@@ -189,6 +189,11 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 - Để trống (chưa cấu hình) thì giữ như cũ: hiện tất cả theo thứ tự mặc định của nhóm, nên lên bản mới không mất menu.
 - Đã cấu hình thì máy/hạng mục thêm sau này phải được thêm vào ô tương ứng mới hiện ở header.
 - Code: `Header::ordered_group_slugs()` (`inc/class-header.php`), `framework-customizations/theme/options/menu-settings.php`.
+### 4.13.1 – Menu ngang nhớ trạng thái thu/mở
+- Menu ngang (`#nav-container-2`) nhớ trạng thái thu/mở giữa các trang (localStorage `hv_hmenu_collapsed`, cùng cách với cột
+  "nhảy tới mục"). Lần đầu vào site vẫn mở. Bấm mục menu để chuyển trang thì thu menu và nhớ là thu; bấm nút thu/mở để đổi.
+- Class `hmenu-collapsed` gắn lên `<html>` từ `<head>` (`inc/class-head.php`) nên trang mới không bị nhấp nháy; chiều cao
+  header khi menu mở vẫn được đo đúng để mở lại. Thay cho cờ `sessionStorage` của 4.10.1. Menu điện thoại (offcanvas) không đổi.
 
 ### 4.13.0 – HẠNG MỤC thêm 10 hạng mục (17 tất cả)
 - Thêm 10 module kiểu thẻ giống các hạng mục sẵn có: **Tủ trang trí** (`tutrangtri`), **Kệ tivi** (`ketivi`),

@@ -34,18 +34,33 @@ class Head {
 				}
 			} catch(e) {}
 
+			// Khôi phục trạng thái thu của menu ngang (xem setHorizontalMenu trong main.js).
+			try {
+				if(localStorage.getItem('hv_hmenu_collapsed') === '1') {
+					document.documentElement.classList.add('hmenu-collapsed');
+				}
+			} catch(e) {}
+
 			window.addEventListener('DOMContentLoaded', function(){
 				const root = document.documentElement;
 				const site_header = document.getElementById('site-header');
+				// Chiều cao header lúc menu mở (đo tạm khi menu đang thu, không gây nhấp nháy vì đồng bộ).
+				const header_open_height = function(){
+					const collapsed = root.classList.contains('hmenu-collapsed');
+					if(collapsed) root.classList.remove('hmenu-collapsed');
+					const h = site_header.clientHeight;
+					if(collapsed) root.classList.add('hmenu-collapsed');
+					return h;
+				};
+				const set_header_height = function(){
+					root.style.setProperty('--site-header--height-hold', header_open_height()+'px');
+					root.style.setProperty('--site-header--height', root.classList.contains('hmenu-collapsed') ? '0px' : header_open_height()+'px');
+				};
 				const site_footer = document.getElementById('site-footer');
 				const client_heading = document.getElementById('client-heading');
 				if(site_header) {
-					root.style.setProperty('--site-header--height-hold', site_header.clientHeight+'px');
-					root.style.setProperty('--site-header--height', site_header.clientHeight+'px');
-					window.addEventListener('resize', function(){
-						root.style.setProperty('--site-header--height-hold', site_header.clientHeight+'px');
-						root.style.setProperty('--site-header--height', site_header.clientHeight+'px');
-					});
+					set_header_height();
+					window.addEventListener('resize', set_header_height);
 				} else {
 					root.style.setProperty('--site-header--height-hold', '0px');
 					root.style.setProperty('--site-header--height', '0px');
@@ -94,4 +109,4 @@ class Head {
 
 }
 
-Head::instance();
+Head::instance();
