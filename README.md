@@ -55,7 +55,8 @@ modules/
                                isoarchitecture, isointerior, hsxp, fullarchitecture),
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
-                               design (design, expert), documents (documents, collaboration)
+                               design (design, expert), documents (documents, collaboration),
+                               cpricing (cpricing, task)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ posting/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
@@ -184,6 +185,15 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.18.0 – Gom Nhà thầu và Công việc thành nhóm `cpricing` (thí điểm Đợt 3)
+- `cpricing` (Nhà thầu) và `task` (Công việc) chuyển thành nhóm `modules/_shared/families/cpricing/` (lớp `HV_Cpricing_Family_Module` + `view.php`),
+  JS thành mẫu `modules/_shared/js/cpricing-family.js` (`__SLUG__`, in inline như 7 nhóm trước). Mỗi module chỉ còn `module.php`; xóa `class-<slug>-module.php`, `views/`, `static/` riêng.
+- Chỉ gom, không đổi hành vi: slug/post type/taxonomy/quyền/option/template, route + tham số + response, term meta (`<slug>`, `_hide`, `_removed`), HTML/class/id không đổi.
+- Khác biệt giữa hai module khai báo ở khóa `family` trong `module.php`: `item_pcpath` (task: trường "Thư mục" riêng của phần tử + khối `.pcpath` + khóa `pcpath` trong response `info`; cpricing không có),
+  `default_docs` (cpricing: nút HSNL/Nhà mẫu/Hợp đồng/Tư vấn và đọc option `profile/sample/contract/zalo1`; task không), `note_label` ("Người giới thiệu" / "Ghi chú").
+  `$default` tính theo cấu hình nên term meta của cpricing không có thêm khóa `pcpath`.
+- Code: `modules/_shared/families/cpricing/class-cpricing-family.php`, `view.php`, `modules/cpricing/module.php`, `modules/task/module.php`.
 
 ### 4.17.1 – Sửa lỗi upload Sự kiện và nút Thư mục Chào thầu tỉnh
 - Sự kiện (`event`): `chunk_upload` không đọc `customer`/`event` từ request nên tệp vào Media Library nhưng không gắn được vào phần tử (kèm cảnh báo PHP). Nay đọc và kiểm tra hai tham số như route update.
