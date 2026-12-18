@@ -80,6 +80,10 @@ class Admin_Post_Types {
 	}
 
 	private static function load_extra($slug, $extra) {
+		if(!isset(self::EXTRAS[$extra])) {
+			trigger_error('Admin_Post_Types: khóa extra lạ "'.$extra.'" ở post type '.$slug, E_USER_WARNING);
+			return;
+		}
 		list($file, $class) = self::EXTRAS[$extra];
 		require_once THEME_DIR.'/inc/admin/'.$file;
 		$class = __NAMESPACE__.'\\'.$class;

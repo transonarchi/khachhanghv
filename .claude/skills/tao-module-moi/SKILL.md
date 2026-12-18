@@ -9,6 +9,7 @@ description: Checklist thêm một module mới vào theme khachhanghv (post typ
 
 ## Bước 0. Chọn module mẫu
 Tìm module có sẵn giống nhất và xem commit thêm nó để chép đúng phong cách:
+(Các commit mẫu có file `inc/admin/class-admin-<slug>.php` và `class-admin-<slug>_cat.php`: từ 4.26.0 bỏ qua hai file đó, chỉ thêm dòng vào `Type_Catalog::POST_TYPES` / `TAXONOMIES`.)
 
 | Kiểu | Module mẫu | Commit tham khảo |
 |---|---|---|

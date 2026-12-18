@@ -20,7 +20,7 @@ description: Quy ước module của theme WordPress khachhanghv (cấu trúc, k
 | `inc/modules/class-custom-links.php`, `class-applied-contents.php` | Link tùy ý và nút "1".."5" gắn bằng hook cho mọi module, module mới tự có |
 | `inc/class-custom-types.php` | Đăng ký mọi post type + taxonomy |
 | `inc/class-header.php` | Menu header, mỗi mục là hàm `<slug>_menu()` |
-| `inc/admin/` | Màn hình admin từng post type; taxonomy dùng lớp chung `Admin_Taxonomies` |
+| `inc/admin/` | Post type dùng lớp chung `Admin_Post_Types` (bảng `Type_Catalog::POST_TYPES`), taxonomy dùng `Admin_Taxonomies`; file riêng chỉ cho code riêng (khóa `extra`) |
 | `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES` (mỗi taxonomy 1 dòng: kind, nhãn cột, CSS) cho admin taxonomy; `POST_TYPES` (mỗi post type 1 dòng: CSS, meta box gỡ, cột, lọc nhóm, sắp xếp, code riêng `extra`; do `Admin_Post_Types` lo, kể cả ô "Tiêu đề ảnh thumbnail") |
 | `framework-customizations/theme/options/` | Option Unyson: `posts/<slug>.php`, `menu-settings.php` |
 | `inc/class-machines.php` + `modules/may/` | MÁY 01..18 sinh bằng vòng lặp, thêm máy = tăng `Machines::COUNT` |
