@@ -247,6 +247,27 @@ abstract class Module {
 		];
 	}
 
+	/**
+	 * Lưu menu_order theo thứ tự ids (kéo-thả, đẩy lên đầu/xuống cuối).
+	 * Chỉ cập nhật bài thuộc đúng post type của module, người dùng được sửa, và chỉ khi menu_order thực sự đổi.
+	 * Ghi thẳng cột menu_order thay vì wp_update_post() để không chạy cả chuỗi hook save_post / revision cho từng phần tử
+	 * (hook lưu của theme đều cần $_POST nên không ảnh hưởng khi sắp xếp qua REST).
+	 */
+	protected function save_order( array $ids ) {
+		global $wpdb;
+		foreach ( array_values( $ids ) as $order => $post_id ) {
+			$post_id = absint( $post_id );
+			if ( ! $post_id || get_post_type( $post_id ) !== $this->post_type() || ! current_user_can( 'edit_post', $post_id ) ) {
+				continue;
+			}
+			if ( (int) get_post_field( 'menu_order', $post_id ) === $order ) {
+				continue;
+			}
+			$wpdb->update( $wpdb->posts, [ 'menu_order' => $order ], [ 'ID' => $post_id ], [ '%d' ], [ '%d' ] );
+			clean_post_cache( $post_id );
+		}
+	}
+
 	/** Bài viết hợp lệ của module hoặc WP_Error 404 (thông báo giữ như bản cũ). */
 	protected function get_item_or_error( $id ) {
 		$post = get_post( absint( $id ) );

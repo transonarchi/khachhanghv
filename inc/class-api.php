@@ -394,21 +394,22 @@ class API {
 		}
 
 		// 1. Lấy cache
+		// Lưu 1/0 thay vì true/false: get_transient trả false khi không có cache nên không phân biệt được "không rỗng"
 		$cached = get_transient($cache_key);
 		if ($cached !== false) {
-			return $cached;
+			return (bool) $cached;
 		}
 
 		try {
 			// 2. Gọi Google API (hàm gốc)
 			$is_empty = self::drive_folder_is_empty($folder_id);
 		} catch (\Throwable $e) {
-			set_transient($error_key, true, 10); // block 10 giây
+			set_transient($error_key, true, 30); // lỗi: chặn gọi lại 30 giây
 			return null;
 		}
 
-		// 3. Lưu cache (1 phút)
-		set_transient($cache_key, $is_empty, 10);
+		// 3. Lưu cache: không rỗng 10 phút; rỗng chỉ 2 phút để thư mục vừa thêm file sớm hiện đúng
+		set_transient($cache_key, $is_empty ? 1 : 0, $is_empty ? 2 * MINUTE_IN_SECONDS : 10 * MINUTE_IN_SECONDS);
 
 		return $is_empty;
 	}
@@ -472,17 +473,27 @@ class API {
 
 		$items = [];
 
-		if(!empty($slugs)) {
+		if(!empty($slugs) && is_array($slugs) && is_array($hosts)) {
 			foreach ($slugs as $key => $value) {
+				// Bỏ qua phần tử không có host tương ứng hoặc host không nằm trong cấu hình site album
+				if( !isset($hosts[$key]) || !is_string($hosts[$key]) || !isset($site_app[$hosts[$key]]) ) {
+					continue;
+				}
 				$items[$hosts[$key]][] = $value;
 			}
 			$datas = [];
 
 			foreach ($items as $host => $slugs) {
-			
-				//debug_log($site_app[$host]);
 
-				if( isset($site_app[$host]) && $site_app[$host]['name'] && $site_app[$host]['pass'] ) {
+				if( $site_app[$host]['name'] && $site_app[$host]['pass'] ) {
+
+					// Cache 5 phút theo host + danh sách slug; lỗi thì không cache
+					$cache_key = 'media_count_' . md5( $host . '|' . wp_json_encode( $slugs ) );
+					$cached = get_transient($cache_key);
+					if ( false !== $cached ) {
+						$datas[$host] = $cached;
+						continue;
+					}
 
 					$auth = base64_encode($site_app[$host]['name'].":".$site_app[$host]['pass']);
 
@@ -496,17 +507,22 @@ class API {
 							'body' => wp_json_encode([
 								'slugs' => $slugs
 							]),
-							'timeout' => 30,
+							'timeout' => 8,
 						]
 					);
-					
+
 					$data = json_decode(wp_remote_retrieve_body($res), true);
-					$datas[$host] = isset($data['data'])?$data['data']:[];
+					if ( !is_wp_error($res) && 200 === (int) wp_remote_retrieve_response_code($res) && isset($data['data']) ) {
+						$datas[$host] = $data['data'];
+						set_transient($cache_key, $data['data'], 5 * MINUTE_IN_SECONDS);
+					} else {
+						$datas[$host] = [];
+					}
 				}
 			}
-			
+
 			$response['data'] = $datas;
-			
+
 		}
 
 		return new \WP_REST_Response($response, 200);

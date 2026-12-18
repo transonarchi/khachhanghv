@@ -43,11 +43,18 @@ class Authentication {
 			return;
 		}
 
-		// NGOẠI LỆ CHO LOOPBACK REQUEST (Quan trọng nhất cho Wordfence)
-		// Cho phép các yêu cầu xuất phát từ chính địa chỉ IP của server
-		// điều kiện này đúng khi ở dev ở local vì $_SERVER['REMOTE_ADDR'] = $_SERVER['SERVER_ADDR'] = '127.0.0.1'
+		// NGOẠI LỆ CHO LOOPBACK REQUEST (Wordfence, Site Health, trình sửa file của WP)
+		// Request do chính server tự gọi tới mình có REMOTE_ADDR === SERVER_ADDR. Bản cũ cho qua MỌI request như vậy,
+		// nên khi server chạy sau proxy/trùng IP thì cả site bị mở không cần đăng nhập. Nay chỉ cho qua đúng 2 trường hợp:
+		//  - wp-cron.php (spawn cron bằng loopback; DOING_CRON thường đã được loại trừ ở trên);
+		//  - loopback "scrape" của trình sửa file plugin/theme: WP gửi kèm wp_scrape_key + wp_scrape_nonce để kiểm tra lỗi.
+		// Admin-ajax (DOING_AJAX) và REST (is_rest_request bên dưới) đã được cho qua riêng, Site Health loopback dùng các đường này.
+		// Hệ quả: khi dev local, trình duyệt (127.0.0.1 -> 127.0.0.1) cũng phải đăng nhập như thường.
 		if (isset($_SERVER['REMOTE_ADDR']) && isset($_SERVER['SERVER_ADDR']) && $_SERVER['REMOTE_ADDR'] === $_SERVER['SERVER_ADDR']) {
-			return;
+			$is_scrape = isset($_GET['wp_scrape_key']) && isset($_GET['wp_scrape_nonce']);
+			if ($pagenow === 'wp-cron.php' || $is_scrape) {
+				return;
+			}
 		}
 
 		// NHẬN DIỆN REST API SỚM (Trước khi REST_REQUEST được định nghĩa)
