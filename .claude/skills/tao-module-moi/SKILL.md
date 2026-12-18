@@ -34,6 +34,7 @@ Module giống hệt một module cũ mà chưa có family thì báo Kiến trú
 - [ ] **4. `inc/admin/class-admin.php`**: thêm 1 dòng `require_once THEME_DIR.'/inc/admin/class-admin-abc.php';` cạnh module mẫu (chỉ lớp post type).
 - [ ] **5. `assets/css/admin-abc.css`** (mới): `#newabc_cat_parent { display: none; }`.
 - [ ] **6. `assets/css/manage-abc_cat.css`** (mới): ẩn ô mô tả/slug/parent của màn hình nhóm, chép từ mẫu.
+      Nếu `kind` là `named` hoặc `phone`: tạo thêm `assets/js/manage-abc_cat.js` (chép từ mẫu), vì `Admin_Taxonomies` tự nạp file này (thiếu là 404 như lỗi A1).
 - [ ] **7. `framework-customizations/theme/options/posts/abc.php`** (mới): option Unyson, box khóa `abc`, mọi khóa `abc_*`.
       Chú ý không chép nhầm tiền tố của module mẫu (từng phải sửa bằng migration v1).
 - [ ] **8. `inc/class-header.php`**: hàm `private function abc_menu()`:

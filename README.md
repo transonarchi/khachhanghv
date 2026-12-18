@@ -202,7 +202,7 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
   Khóa `css` đổi tên file CSS (`expert_cat` vẫn nạp `manage-design_cat.css` như cũ).
 - Xóa 88 file `class-admin-<taxonomy>.php` và `class-admin-content_builder.php` (lớp rỗng, không được nạp ở đâu); `class-admin.php` bỏ 88 dòng `require_once`, nạp `class-admin-taxonomies.php` tại chỗ `require_once` đầu tiên của nhóm cũ.
   Giữ file riêng `class-admin-passwords.php`, `class-admin-province.php`, `class-admin-hotel_project.php`. `Theme::__construct` nạp `class-type-catalog.php` ngay trước `class-admin.php`.
-- Chỉ gom, không đổi hành vi: HTML `edit-tags.php`/`term.php`, cột, thứ tự CSS/JS nạp, term meta và cách lưu term, quyền giữ nguyên (đã so cũ/mới trên 132 taxonomy đăng ký, 2 vai trò, kèm POST thêm/sửa term, diff rỗng).
+- Chỉ gom, không đổi hành vi: HTML `edit-tags.php`/`term.php`, cột, thứ tự CSS/JS nạp, term meta và cách lưu term, quyền giữ nguyên (đã so cũ/mới trên WordPress thật: 528 trang của 88 taxonomy trong bảng + 3 màn hình riêng và các taxonomy khác (132 taxonomy không builtin), 5 vai trò, kèm POST thêm/sửa term, diff rỗng).
   Giữ nguyên lỗi vụn có sẵn: `manage-espec_cat.js`, `manage-estyle.js` được nạp nhưng chưa có file (404). Không còn nơi nào trong repo gọi các lớp `Admin_<...>` đã xóa.
 - Cập nhật skill `tao-module-moi`, `quy-uoc-module-khachhanghv`: taxonomy của module mới khai báo 1 dòng trong `Type_Catalog::TAXONOMIES` (không tạo `class-admin-<slug>_cat.php` nữa).
 - Code: `inc/class-type-catalog.php`, `inc/admin/class-admin-taxonomies.php`, `inc/admin/class-admin.php`, `inc/class-theme.php`.

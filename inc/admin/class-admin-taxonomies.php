@@ -45,7 +45,7 @@ class Admin_Taxonomies {
 				break;
 			case 'named':
 				if(isset($columns['name'])) {
-					$columns['name'] = $def['name'];
+					$columns['name'] = $def['name'] ?? '';
 				}
 				unset($columns['description'], $columns['posts']);
 				break;
@@ -58,7 +58,13 @@ class Admin_Taxonomies {
 				}
 				unset($columns['posts']);
 				break;
-			default: // plain
+			case 'plain':
+				unset($columns['posts']);
+				break;
+			default:
+				if(defined('WP_DEBUG') && WP_DEBUG) {
+					error_log('Admin_Taxonomies: kind lạ trong Type_Catalog::TAXONOMIES: '.print_r($def['kind'] ?? null, true));
+				}
 				unset($columns['posts']);
 		}
 		return $columns;

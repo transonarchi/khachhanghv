@@ -124,7 +124,6 @@ class Admin {
 
 		require_once THEME_DIR.'/inc/admin/class-admin-dprogress.php';
 
-
 		require_once THEME_DIR.'/inc/admin/class-admin-dconstruction.php';
 
 		require_once THEME_DIR.'/inc/admin/class-admin-structure.php';
