@@ -2,19 +2,19 @@ document.addEventListener('DOMContentLoaded', function(e){
 	const chunkSize = 2* 1024 * 1024; // 2MB
 	
 	jQuery(function($){
-		$('#hotel-data').on('show.bs.modal', function (event) {
+		$('#__SLUG__-data').on('show.bs.modal', function (event) {
 			let $modal = $(this),
 				$button = $(event.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,hotel = $button.data('hotel')
-				,hotel_title = $button.data('hotel-title')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
-			$('#hotel-data-label').text(hotel_title);
+			$('#__SLUG__-data-label').text(__SLUG___title);
 			$button.prop('disabled', true);
 
-			const url = buildGetUrl(API.root+"/v1/hotel/data", {
-				id: hotel
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/data", {
+				id: __SLUG__
 			});
 
 			fetch(url, {
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			$('#hotel-data-label').text('');
+			$('#__SLUG__-data-label').text('');
 			$body.html('Đang tải...');
 		});
 
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 
 			lightbox = new PhotoSwipeLightbox({
-				gallery: '.hotel-images',
+				gallery: '.__SLUG__-images',
 				children: 'a',
 				pswpModule: PhotoSwipe
 			});
@@ -144,22 +144,22 @@ document.addEventListener('DOMContentLoaded', function(e){
 		let uploadId = '';
 		let upload_controller = null;
 
-		$('#edit-hotel').on('show.bs.modal', function (event) {
+		$('#edit-__SLUG__').on('show.bs.modal', function (event) {
 			let $modal = $(this),
 				$button = $(event.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,hotel_project = $button.data('hotel_project')
-				,hotel = $button.data('hotel')
-				,hotel_title = $button.data('hotel-title')
+				,__CTXP__ = $button.data('__CTXP__')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
-			$('#edit-hotel-label').text(hotel_title);
+			$('#edit-__SLUG__-label').text(__SLUG___title);
 
 			$button.prop('disabled', true);
 
-			const url = buildGetUrl(API.root+"/v1/hotel/edit-form", {
-				hotel_project:hotel_project,
-				hotel:hotel
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/edit-form", {
+				__CTXP__:__CTXP__,
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -175,24 +175,13 @@ document.addEventListener('DOMContentLoaded', function(e){
 			.then(response => {
 				$body.html(response.data.form);
 				// Khởi tạo lại TinyMCE
-				wp.editor.initialize("hotel_content", JSON.parse($('#hotel_content_settings').val()));
+				wp.editor.initialize("__SLUG___content", JSON.parse($('#__SLUG___content_settings').val()));
 				upload_images_sortable($modal.find('.upload_images'));
 			})
 			// 3. .catch(): Trạm xử lý lỗi tập trung
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
-				if (error.status === 401) {
-					$body.text('Hết phiên đăng nhập. Vui lòng đăng nhập lại!');
-				} else if (error.status === 403) {
-					// Xử lý khi bị chặn bởi permission_callback
-					$body.text(`Từ chối truy cập [${error.code}]: Bạn không có quyền.`);
-				} else if (error.status === 404) {
-					$body.text('Tham số không tồn tại hoặc đã bị xóa!');
-				} else if (!error.status) {
-					// Lỗi không có trạng thái HTTP thường là lỗi rớt mạng (Network Error) hoặc chặn CORS
-					$body.text('Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền.');
-					console.log(error);
-				}
+				__LOAD_ERROR__
 			})
 			// 4. .finally(): Luôn luôn chạy bất kể thành công hay thất bại
 			.finally(() => {
@@ -204,19 +193,19 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			wp.editor.remove('hotel_content');
+			wp.editor.remove('__SLUG___content');
 
-			$('#edit-hotel-label').text('');
+			$('#edit-__SLUG__-label').text('');
 			$body.text('');
 
 			if(upload_controller!=null) upload_controller.abort();
 		});
 
-		function get_hotel_info(hotel_project, hotel, save=true) {
+		function get___SLUG___info(__CTXP__, __SLUG__, save=true) {
 	
-			const url = buildGetUrl(API.root+"/v1/hotel/get-info", {
-				hotel_project:hotel_project,
-				hotel:hotel
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/get-info", {
+				__CTXP__:__CTXP__,
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -230,25 +219,25 @@ document.addEventListener('DOMContentLoaded', function(e){
 			.then(HV.parseResponse)
 			// 2. .then() thứ hai: Nhận dữ liệu sạch sau khi parse thành công
 			.then(response => {
-				$('.hotel-'+hotel+' .hotel-content').html(response.data['content']);
-				$('.hotel-'+hotel+' .hotel-info').html(response.data['info']);
-				$('.hotel-'+hotel+' .zalo-link').html(response.data['zalo']);
-				$('.hotel-'+hotel+' .file-download').html(response.data['file']);
-				$('.hotel-'+hotel+' .hotel-proc1').html(response.data['proc1']);
-				$('.hotel-'+hotel+' .hotel-proc2').html(response.data['proc2']);
-				$('.hotel-'+hotel+' .hotel-proc3').html(response.data['proc3']);
-				$('.hotel-'+hotel+' .hotel-proc4').html(response.data['proc4']);
-				$('.hotel-'+hotel+' .hotel-media').html(response.data['url0']);
-				$('.hotel-'+hotel+' .hotel-images').html(response.data['images']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content').html(response.data['content']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-info').html(response.data['info']);
+				$('.__SLUG__-'+__SLUG__+' .zalo-link').html(response.data['zalo']);
+				$('.__SLUG__-'+__SLUG__+' .file-download').html(response.data['file']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc1').html(response.data['proc1']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc2').html(response.data['proc2']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc3').html(response.data['proc3']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc4').html(response.data['proc4']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-media').html(response.data['url0']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-images').html(response.data['images']);
 
 				if(response.data['images']!='') {
-					$('.hotel-'+hotel+' .hotel-images').addClass('z-2');
+					$('.__SLUG__-'+__SLUG__+' .__SLUG__-images').addClass('z-2');
 				} else {
-					$('.hotel-'+hotel+' .hotel-images').removeClass('z-2');
+					$('.__SLUG__-'+__SLUG__+' .__SLUG__-images').removeClass('z-2');
 				}
 				
 				// ✅ Sau khi nội dung được thêm vào DOM, khởi tạo popover mới
-				$('.hotel-'+hotel+' .hotel-content [data-bs-toggle="popover"]').each(function() {
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content [data-bs-toggle="popover"]').each(function() {
 					new bootstrap.Popover(this, {
 						html: true,
 						sanitize: false, // ⚠️ Bắt buộc tắt sanitize ở đây
@@ -256,7 +245,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				});
 				
 				if(save) {
-					$('#edit-hotel .btn-close').trigger('click');
+					$('#edit-__SLUG__ .btn-close').trigger('click');
 				}
 
 				initLightbox();
@@ -268,17 +257,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		}
 
-		$(document).on('submit', '#frm-edit-hotel', function(e){
+		$(document).on('submit', '#frm-edit-__SLUG__', function(e){
 			e.preventDefault();
 			let $form = $(this)
 				,formData = new FormData($form[0])
 				,$button = $form.find('[type="submit"]')
-				,$response = $('#edit-hotel-response')
+				,$response = $('#edit-__SLUG__-response')
 				;
 
 			$button.prop('disabled', true);
 
-			fetch(API.root+"/v1/hotel/update", {
+			fetch(API.root+"/v1/__SLUG__/update", {
 				method: "POST",
 				headers: {
 					"X-WP-Nonce": API.nonce
@@ -287,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				get_hotel_info(formData.get('hotel_project'), formData.get('hotel'));
+				get___SLUG___info(formData.get('__CTXP__'), formData.get('__SLUG__'));
 				$response.html(response.data.msg);
 			})
 			.catch(error => {
@@ -309,20 +298,20 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		});
 
-		$(document).on('click', '#hotel_remove_file', function(e){
+		$(document).on('click', '#__SLUG___remove_file', function(e){
 			e.preventDefault();
 			let $this = $(this), $wrap = $this.closest('.input-group');
-			$('#hotel_file_id').val('');
+			$('#__SLUG___file_id').val('');
 			$this.prop('disabled', true);
 			$wrap.find('.form-control').html('');
 		});
 
-		$(document).on('input', '#hotel_file', function() {
+		$(document).on('input', '#__SLUG___file', function() {
 			let $input = $(this), $form = $input.closest('form'), files = $input.prop('files');
-			$input.closest('[for="hotel_file"]').find('.form-control').text($input.val().split('\\').pop());
+			$input.closest('[for="__SLUG___file"]').find('.form-control').text($input.val().split('\\').pop());
 			
-			let hotel_project = $form.find('#hotel_project').val(),
-				hotel = $form.find('#hotel').val(),
+			let __CTXP__ = $form.find('#__CTXP__').val(),
+				__SLUG__ = $form.find('#__SLUG__').val(),
 				$uploaded = $form.find('#attachment-uploaded'),
 				$uploaded_error = $form.find('#attachment-uploaded-error'),
 				$upload_bar = $form.find('#attachment-upload-bar');
@@ -332,17 +321,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 			$uploaded_error.addClass('d-none');
 
 			$upload_bar.find('.abort').on('click', function(e){
-				if(hotel_ajax_upload!=null) hotel_ajax_upload.abort();
+				if(__SLUG___ajax_upload!=null) __SLUG___ajax_upload.abort();
 
 				setTimeout(function(){
-					if(hotel_ajax_upload==null || hotel_ajax_upload.status==0) {
+					if(__SLUG___ajax_upload==null || __SLUG___ajax_upload.status==0) {
 						$uploaded.removeClass('d-none');
 						$upload_bar.addClass('d-none').removeClass('d-flex');
 					}
 				},800);
 				
 				$input.prop('files', new DataTransfer().files);
-				$input.closest('[for="hotel_file"]').find('.form-control').text('');
+				$input.closest('[for="__SLUG___file"]').find('.form-control').text('');
 
 			});
 
@@ -378,8 +367,8 @@ document.addEventListener('DOMContentLoaded', function(e){
 					formData.append('fileName', file.name);
 					formData.append('chunkIndex', chunkIndex);
 					formData.append('totalChunks', totalChunks);
-					formData.append('hotel_project', hotel_project);
-					formData.append('hotel', hotel);
+					formData.append('__CTXP__', __CTXP__);
+					formData.append('__SLUG__', __SLUG__);
 					
 					if(upload_controller) {
 						upload_controller.abort();
@@ -387,7 +376,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 
 					upload_controller = new AbortController();
 
-					fetch(API.root+"/v1/hotel/chunk-upload", {
+					fetch(API.root+"/v1/__SLUG__/chunk-upload", {
 						method: "POST",
 						signal: upload_controller.signal,
 						headers: {
@@ -419,17 +408,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 						uploadNext(uploadedChunks);
 
 						if(response.data.completed) {
-							$uploaded.find('#hotel_file_id').val(response.data.file_id);
-							$uploaded.find('#hotel_remove_file').prop('disabled', false);
+							$uploaded.find('#__SLUG___file_id').val(response.data.file_id);
+							$uploaded.find('#__SLUG___remove_file').prop('disabled', false);
 							$uploaded.find('.form-control').text(response.data.filename);
 
-							get_hotel_info(hotel_project, hotel, false);
+							get___SLUG___info(__CTXP__, __SLUG__, false);
 
 							setTimeout(function(){
 								$uploaded.removeClass('d-none');
 								$upload_bar.addClass('d-none').removeClass('d-flex');
 								$input.prop('files', new DataTransfer().files);
-								$input.closest('[for="hotel_file"]').find('.form-control').text('');
+								$input.closest('[for="__SLUG___file"]').find('.form-control').text('');
 							},1000);
 
 						} else if (chunkIndex == totalChunks) {
@@ -443,7 +432,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 					});
 				}
 
-				const url = buildGetUrl(API.root+"/v1/hotel/check-uploaded-chunks", {
+				const url = buildGetUrl(API.root+"/v1/__SLUG__/check-uploaded-chunks", {
 					uploadId:uploadId
 				});
 
@@ -480,32 +469,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.hotel-show').on('click', function(e){
+		$('.__SLUG__-show').on('click', function(e){
 			let $this = $(this),
-				hotel_project = $this.data('hotel_project'),
-				hotel = $this.data('hotel'),
-				hotel_title = $this.data('hotelTitle'),
-				$hotel = $('.hotel-item-'+hotel);
+				__CTXP__ = $this.data('__CTXP__'),
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $('.__SLUG__-item-'+__SLUG__);
 
-			if(confirm('Ẩn/Hiện "'+hotel_title+'" ?')) {
+			if(confirm('Ẩn/Hiện "'+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/hotel/toggle-show", {
+				fetch(API.root+"/v1/__SLUG__/toggle-show", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						hotel_project: hotel_project,
-						hotel: hotel
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					if(response.data.status===1) {
-						$hotel.addClass('active');
+						$__SLUG__.addClass('active');
 					} else if(response.data.status===-1) {
-						$hotel.removeClass('active');
+						$__SLUG__.removeClass('active');
 					}
 				})
 				.catch(error => {
@@ -519,32 +508,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.hotel-toggle').on('click', function(e){
+		$('.__SLUG__-toggle').on('click', function(e){
 			let $this = $(this),
-				hotel_project = $this.data('hotel_project'),
-				hotel = $this.data('hotel'),
-				hotel_title = $this.data('hotelTitle'),
-				$hotel = $('.hotel-item-'+hotel);
+				__CTXP__ = $this.data('__CTXP__'),
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $('.__SLUG__-item-'+__SLUG__);
 
-			if(confirm((($hotel.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+hotel_title+'" ?')) {
+			if(confirm((($__SLUG__.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/hotel/toggle", {
+				fetch(API.root+"/v1/__SLUG__/toggle", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						hotel_project: hotel_project,
-						hotel: hotel
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					if(response.data.status===1) {
-						$hotel.addClass('removed');
+						$__SLUG__.addClass('removed');
 					} else if(response.data.status===-1) {
-						$hotel.removeClass('removed');
+						$__SLUG__.removeClass('removed');
 					}
 				})
 				.catch(error => {
@@ -557,17 +546,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$(document).on('click', '.hotel-attachment-delete', function(e){
+		$(document).on('click', '.__SLUG__-attachment-delete', function(e){
 			let $button = $(this),
 				option = $button.data('option'),
-				hotel_project = parseInt($button.data('hotel_project')),
-				hotel = parseInt($button.data('hotel')),
+				__CTXP__ = parseInt($button.data('__CTXP__')),
+				__SLUG__ = parseInt($button.data('__SLUG__')),
 				attachment = parseInt($button.data('attachment')),
 				basename = $button.data('basename');
 
 			if(confirm('Xóa file "'+basename+'"?')) {
 				$button.prop('disabled', true);
-				fetch(API.root+"/v1/hotel/attachment-delete", {
+				fetch(API.root+"/v1/__SLUG__/attachment-delete", {
 					method: "DELETE",
 					headers: {
 						"Content-Type": "application/json",
@@ -575,14 +564,14 @@ document.addEventListener('DOMContentLoaded', function(e){
 					},
 					body: JSON.stringify({
 						option: option,
-						hotel_project: hotel_project,
-						hotel: hotel,
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__,
 						attachment: attachment
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
-					get_hotel_info(hotel_project, hotel);
+					get___SLUG___info(__CTXP__, __SLUG__);
 					$('.attachment-wrap-'+attachment).remove();
 					$button.remove();
 				})
@@ -597,22 +586,22 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$(".hotel-sortable").each(function(){
+		$(".__SLUG__-sortable").each(function(){
 			let $sortable = $(this);
-			if($sortable.find('.hotel-item').length>1) {
+			if($sortable.find('.__SLUG__-item').length>1) {
 				$sortable.sortable({
 					zIndex: 1022,
-					handle: '.hotel-thumbnail',
+					handle: '.__SLUG__-thumbnail',
 					placeholder: "col-lg-3 col-md-6 mb-4 bg-secondary",
 					update: function( event, ui ) {
 						let $list = $(event.target),
-							$items = $list.find('.hotel-item'),
+							$items = $list.find('.__SLUG__-item'),
 							ids = [];
 						$.each($items, function(){
 							ids.push($(this).data('id'));
 						});
 
-						fetch(API.root+"/v1/hotel/sort", {
+						fetch(API.root+"/v1/__SLUG__/sort", {
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json",
@@ -646,13 +635,13 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $button = $(this),
 				id = $button.data('id'),
 				direction = $button.data('direction'),
-				$hotel_items = $('.hotel-item-'+id);
+				$__SLUG___items = $('.__SLUG__-item-'+id);
 
-			$hotel_items.each(function(item) {
+			$__SLUG___items.each(function(item) {
 				let $item = $(this),
 					$btns = $item.find('.arrange-item'),
 					$items_wrap = $item.closest('.items'),
-					$items = $items_wrap.find('.hotel-item'),
+					$items = $items_wrap.find('.__SLUG__-item'),
 					ids = [];
 
 				$items.each(function(){
@@ -662,7 +651,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				$btns.prop('disabled', true);
 				$btns.removeClass('btn-warning').addClass('btn-secondary');
 				
-				fetch(API.root+"/v1/hotel/arrange-item", {
+				fetch(API.root+"/v1/__SLUG__/arrange-item", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
