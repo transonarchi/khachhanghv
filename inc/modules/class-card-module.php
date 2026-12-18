@@ -436,15 +436,4 @@ class Card_Module extends Module {
 
 		return $this->ok( [ 'ids' => $ids ], 'Đã sắp xếp' );
 	}
-
-	/**
-	 * Lưu menu_order. Chỉ cập nhật bài thuộc đúng post type của module và người dùng được sửa.
-	 */
-	protected function save_order( array $ids ) {
-		foreach ( array_values( $ids ) as $order => $post_id ) {
-			if ( get_post_type( $post_id ) === $this->post_type() && current_user_can( 'edit_post', $post_id ) ) {
-				wp_update_post( [ 'ID' => $post_id, 'menu_order' => $order ] );
-			}
-		}
-	}
 }

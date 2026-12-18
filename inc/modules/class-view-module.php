@@ -188,11 +188,7 @@ abstract class View_Module extends Module {
 			return new \WP_Error( 'rest_items_is_empty', 'Không có danh sách cần sắp xếp.', [ 'status' => 404 ] );
 		}
 
-		foreach ( $ids as $index => $id ) {
-			if ( current_user_can( 'edit_post', $id ) ) {
-				wp_update_post( [ 'ID' => $id, 'menu_order' => $index ] );
-			}
-		}
+		$this->save_order( (array) $ids );
 
 		return $this->ok( [] );
 	}
@@ -218,11 +214,7 @@ abstract class View_Module extends Module {
 			array_push( $ids, $id );
 		}
 
-		foreach ( $ids as $i => $post_id ) {
-			if ( current_user_can( 'edit_post', $post_id ) ) {
-				wp_update_post( [ 'ID' => $post_id, 'menu_order' => $i ] );
-			}
-		}
+		$this->save_order( array_values( (array) $ids ) );
 
 		return $this->ok( [ 'ids' => $ids ], 'Đã sắp xếp' );
 	}
