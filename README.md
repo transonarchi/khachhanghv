@@ -179,6 +179,13 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ## Lịch sử thay đổi
 
+### 4.14.0 – Sắp xếp menu: thêm Menu máy tính và Menu AI
+- Theme Settings > "Sắp xếp menu" thêm 2 ô chọn nhiều: **Menu máy tính** (`menu_machines`, chọn trong MÁY 01..18) và
+  **Menu AI** (`menu_items`, chọn trong HẠNG MỤC). Hai dòng menu thứ 4 và thứ 5 ở header chỉ hiện các mục đã chọn,
+  đúng thứ tự đã chọn (giống 3 dòng menu_top/middle/bottom); bản offcanvas trên mobile tự theo.
+- Để trống (chưa cấu hình) thì giữ như cũ: hiện tất cả theo thứ tự mặc định của nhóm, nên lên bản mới không mất menu.
+- Code: `Header::ordered_group_slugs()` (`inc/class-header.php`), `framework-customizations/theme/options/menu-settings.php`.
+
 ### 4.13.0 – HẠNG MỤC thêm 10 hạng mục (17 tất cả)
 - Thêm 10 module kiểu thẻ giống các hạng mục sẵn có: **Tủ trang trí** (`tutrangtri`), **Kệ tivi** (`ketivi`),
   **Cửa chính** (`cuachinh`), **Cửa nhôm kính** (`cuanhomkinh`), **Cửa thông phòng** (`cuathongphong`),

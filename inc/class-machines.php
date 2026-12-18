@@ -10,7 +10,8 @@ namespace HomeViet;
  *
  * Các nơi dùng danh sách này:
  *  - modules/may/module.php       trả về 18 Card_Module (Registry nhận mảng module)
- *  - inc/class-header.php         dòng menu thứ 4 (Header::card_group_menu)
+ *  - inc/class-header.php         dòng menu thứ 4 (Header::card_group_menu); thứ tự/mục hiện chọn ở
+ *                                Theme Settings > Sắp xếp menu (menu_machines, "Menu máy tính"), để trống = tất cả
  *
  * Admin: 1 menu "MÁY", mỗi máy 2 menu con: "Máy NN" (danh sách) và "Nhóm Máy NN" (taxonomy).
  */

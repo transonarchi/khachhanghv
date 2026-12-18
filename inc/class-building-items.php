@@ -12,7 +12,8 @@ namespace HomeViet;
  *
  * Các nơi dùng danh sách này:
  *  - modules/hangmuc/module.php   trả về các Card_Module (Registry nhận mảng module)
- *  - inc/class-header.php         dòng menu thứ 5 (Header::card_group_menu)
+ *  - inc/class-header.php         dòng menu thứ 5 (Header::card_group_menu); thứ tự/mục hiện chọn ở
+ *                                Theme Settings > Sắp xếp menu (menu_items, "Menu AI"), để trống = tất cả
  *
  * Admin: 1 menu "HẠNG MỤC", mỗi hạng mục 2 menu con: "<Tên>" (danh sách) và "Nhóm <Tên>" (taxonomy).
  * Thêm hạng mục: thêm 1 dòng vào build_slugs() (slug chưa trùng post type/taxonomy nào).
