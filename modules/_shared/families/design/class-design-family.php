@@ -167,9 +167,13 @@ class HV_Design_Family_Module extends \HomeViet\Modules\View_Module
 				?>
 				<div class="m-1 pswp-gallery">
 					<?php
+					$shown_images = 0; // số ảnh hợp lệ đã in (ảnh đầu tiên là nút bấm)
 					foreach ($op['images'] as $key => $value) {
 						$src_full = wp_get_attachment_image_src( $value['attachment_id'], 'full' );
-						if($key==0) {
+						if(empty($src_full)) {
+							continue; // ảnh mất tệp (không lấy được kích thước)
+						}
+						if($shown_images++==0) {
 						?>
 						<a class="btn btn-sm btn-primary" href="<?=esc_url($src_full[0])?>" data-pswp-width="<?=$src_full[1]?>" data-pswp-height="<?=$src_full[2]?>"><?=esc_html($op['name'])?></a>
 						<?php

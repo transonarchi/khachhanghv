@@ -128,6 +128,10 @@ if($item_cats && $current_ctx) {
 												foreach ($item_data['images'] as $index => $attachment_id) {
 													$full_src = wp_get_attachment_image_src( $attachment_id, 'full' );
 
+													if(empty($full_src)) {
+														continue; // ảnh mất tệp (không lấy được kích thước)
+													}
+
 													?>
 													<a class="<?php echo ($index>0)?'d-none':'d-block w-100 h-100'; ?>" href="<?php echo esc_url($full_src[0]); ?>" data-pswp-width="<?=absint($full_src[1])?>" data-pswp-height="<?=absint($full_src[2])?>">
 														<?php if($index==0) echo wp_get_attachment_image( $attachment_id, 'large', false, ['class'=>'object-fit-cover w-100 h-100'] ); ?>
@@ -207,7 +211,7 @@ if($item_cats && $current_ctx) {
 
 												<button class="<?=$this->slug?>-show btn btn-sm btn-danger text-yellow ms-1" type="button" data-<?=esc_attr($this->ctx('param'))?>="<?=$current_ctx->term_id?>" data-<?=$this->slug?>="<?=$item_id?>" data-<?=$this->slug?>-title="<?php echo esc_attr(get_the_title( $item_id )); ?>" title="Ẩn/Hiện"></button>
 
-												<a href="<?php echo get_edit_post_link( $item_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
+												<a href="<?php echo esc_url( get_edit_post_link( $item_id ) ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 											
 												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?=$this->slug?>" data-<?=esc_attr($this->ctx('param'))?>="<?=$current_ctx->term_id?>" data-<?=$this->slug?>="<?=$item_id?>" data-<?=$this->slug?>-title="<?php echo esc_attr(get_the_title( $item_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											</div>

@@ -184,7 +184,7 @@ if($dconstruction_cats && $current_client) {
 
 												<button class="<?php echo $this->slug; ?>-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$dconstruction_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>" title="Ẩn/Hiện"></button>
 												
-												<a href="<?php echo get_edit_post_link( $dconstruction_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
+												<a href="<?php echo esc_url( get_edit_post_link( $dconstruction_id ) ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 
 												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?php echo $this->slug; ?>" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$dconstruction_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $dconstruction_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											</div>
@@ -208,9 +208,13 @@ if($dconstruction_cats && $current_client) {
 												?>
 												<div class="m-1 pswp-gallery">
 													<?php
+													$shown_images = 0; // số ảnh hợp lệ đã in (ảnh đầu tiên là nút bấm)
 													foreach ($op['images'] as $key => $value) {
 														$src_full = wp_get_attachment_image_src( $value['attachment_id'], 'full' );
-														if($key==0) {
+														if(empty($src_full)) {
+															continue; // ảnh mất tệp (không lấy được kích thước)
+														}
+														if($shown_images++==0) {
 														?>
 														<a class="btn btn-sm btn-primary" href="<?=esc_url($src_full[0])?>" data-pswp-width="<?=$src_full[1]?>" data-pswp-height="<?=$src_full[2]?>"><?=esc_html($op['name'])?></a>
 														<?php

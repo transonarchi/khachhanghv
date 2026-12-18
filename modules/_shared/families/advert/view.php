@@ -189,7 +189,7 @@ if($item_cats && $current_ctx) {
 												<button class="<?=$this->slug?>-toggle btn btn-sm btn-danger ms-1" type="button" data-<?=esc_attr($this->ctx('param'))?>="<?=$current_ctx->term_id?>" data-<?=$this->slug?>="<?=$item_id?>" data-<?=$this->slug?>-title="<?php echo esc_attr(get_the_title( $item_id )); ?>" title="<?php echo (in_array($item_id, $item_removed))?'Sử dụng':'Loại bỏ'; ?>"></button>
 												<button class="<?=$this->slug?>-show btn btn-sm btn-danger text-yellow ms-1" type="button" data-<?=esc_attr($this->ctx('param'))?>="<?=$current_ctx->term_id?>" data-<?=$this->slug?>="<?=$item_id?>" data-<?=$this->slug?>-title="<?php echo esc_attr(get_the_title( $item_id )); ?>" title="Ẩn/Hiện"></button>
 												<?php if(!$this->family_arg('edit_link_guard') || current_user_can('edit_post', $item_id)) { ?>
-												<a href="<?php echo get_edit_post_link( $item_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
+												<a href="<?php echo esc_url( get_edit_post_link( $item_id ) ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 												<?php } ?>
 												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?=$this->slug?>" data-<?=esc_attr($this->ctx('param'))?>="<?=$current_ctx->term_id?>" data-<?=$this->slug?>="<?=$item_id?>" data-<?=$this->slug?>-title="<?php echo esc_attr(get_the_title( $item_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											</div>

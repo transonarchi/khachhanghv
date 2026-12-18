@@ -486,6 +486,10 @@ class HV_Abi_Family_Module extends \HomeViet\Modules\View_Module
 			ob_start();
 			foreach ($item_data['images'] as $index => $attachment_id) {
 				$full_src = wp_get_attachment_image_src( $attachment_id, 'full' );
+
+				if(empty($full_src)) {
+					continue; // ảnh mất tệp (không lấy được kích thước)
+				}
 				?>
 				<a class="<?php echo ($index>0)?'d-none':'d-block w-100 h-100'; ?>" href="<?php echo esc_url($full_src[0]); ?>" data-pswp-width="<?=absint($full_src[1])?>" data-pswp-height="<?=absint($full_src[2])?>">
 					<?php if($index==0) echo wp_get_attachment_image( $attachment_id, 'large', false, ['class'=>'object-fit-cover w-100 h-100'] ); ?>
@@ -523,7 +527,7 @@ class HV_Abi_Family_Module extends \HomeViet\Modules\View_Module
 		};
 
 		$item_content = $request->has_param($this->slug.'_content')?wp_kses_post($request->get_param($this->slug.'_content')):'';
-		$item_images = $request->has_param($this->slug.'_images')?array_map('absint',$request->get_param($this->slug.'_images')):'';
+		$item_images = ($request->has_param($this->slug.'_images') && is_array($request->get_param($this->slug.'_images')))?array_map('absint',$request->get_param($this->slug.'_images')):''; // không phải mảng thì coi như rỗng (tránh TypeError)
 		$item_file_id = $request->has_param($this->slug.'_file_id')?absint($request->get_param($this->slug.'_file_id')):'';
 
 		$data = $this->get_data($ctx_id);
