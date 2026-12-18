@@ -403,12 +403,12 @@ class API {
 			// 2. Gọi Google API (hàm gốc)
 			$is_empty = self::drive_folder_is_empty($folder_id);
 		} catch (\Throwable $e) {
-			set_transient($error_key, true, 10); // block 10 giây
+			set_transient($error_key, true, 30); // lỗi: chặn gọi lại 30 giây
 			return null;
 		}
 
-		// 3. Lưu cache (1 phút)
-		set_transient($cache_key, $is_empty, 10);
+		// 3. Lưu cache (10 phút)
+		set_transient($cache_key, $is_empty, 10 * MINUTE_IN_SECONDS);
 
 		return $is_empty;
 	}
