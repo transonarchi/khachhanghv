@@ -19,6 +19,7 @@ $menus = [
 	'efurniture'  => 'BOQ ĐỒ GỖ',
 	'bidfurniture'  => 'MỞ THẦU ĐỒ GỖ',
 	'pprogress'  => 'THI CÔNG ĐỒ GỖ',
+	'xuonggo'  => 'XƯỞNG GỖ',
 	'document'  => 'THIẾT KẾ',
 	'collaboration'  => 'CỘNG TÁC',
 	'dprogress'  => 'TIẾN ĐỘ THIẾT KẾ',

@@ -89,6 +89,8 @@ class Admin {
 		require_once THEME_DIR.'/inc/admin/class-admin-pprogress.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-pprogress_cat.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-ppcustomer.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-xuonggo.php';
+		require_once THEME_DIR.'/inc/admin/class-admin-xuonggo_cat.php';
 
 		require_once THEME_DIR.'/inc/admin/class-admin-branding.php';
 		require_once THEME_DIR.'/inc/admin/class-admin-branding_cat.php';

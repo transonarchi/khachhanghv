@@ -9,20 +9,22 @@ $shortcode = $this; // module hiện tại (View_Module::render)
  */
 global $current_ppcustomer;
 
-$pprogress_cats = get_terms(['taxonomy' => 'pprogress_cat','parent'=>0]);
+$slug = esc_attr($shortcode->slug()); // tiền tố class/id HTML theo slug module (dùng chung cho các module cùng kiểu)
+
+$pprogress_cats = get_terms(['taxonomy' => $shortcode->taxonomy(),'parent'=>0]);
 
 if($pprogress_cats && $current_ppcustomer) {
 
-	$pprogress_show = get_term_meta($current_ppcustomer->term_id, 'pprogress_show', true);
+	$pprogress_show = get_term_meta($current_ppcustomer->term_id, $shortcode->slug().'_show', true);
 	if(empty($pprogress_show)) $pprogress_show = [];
 
-	$pprogress_removed = get_term_meta($current_ppcustomer->term_id, 'pprogress_removed', true);
+	$pprogress_removed = get_term_meta($current_ppcustomer->term_id, $shortcode->slug().'_removed', true);
 	if(empty($pprogress_removed)) $pprogress_removed = [];
 
 	$data = $shortcode->get_data($current_ppcustomer->term_id);
 
 	?>
-	<div class="fw-shortcode-pprogresss">
+	<div class="fw-shortcode-<?=$slug?>s">
 		<div class="accordion">
 		<?php
 		foreach ($pprogress_cats as $key => $value) {
@@ -33,16 +35,16 @@ if($pprogress_cats && $current_ppcustomer) {
 			</h2>
 			<div id="panels-<?=$value->term_id?>" class="accordion-collapse collapse show">
   				<div class="accordion-body">
-					<div class="row items justify-content-center<?php if(!wp_is_mobile()) { ?> pprogress-sortable<?php } ?>">
+					<div class="row items justify-content-center<?php if(!wp_is_mobile()) { ?> <?=$slug?>-sortable<?php } ?>">
 					<?php
 					$pprogresss = get_posts([
-						'post_type' => 'pprogress',
+						'post_type' => $shortcode->post_type(),
 						'posts_per_page' => -1,
 						'post_status' => 'publish',
 						'fields' => 'ids',
 						'tax_query' => [
 							'cat' => [
-								'taxonomy' => 'pprogress_cat',
+								'taxonomy' => $shortcode->taxonomy(),
 								'field' => 'id',
 								'terms' => [$value->term_id]
 							]
@@ -70,10 +72,10 @@ if($pprogress_cats && $current_ppcustomer) {
 								$item_class .= ' removed';
 							}
 							?>
-							<div class="col-lg-3 col-md-6 pprogress-item pprogress-item-<?=$pprogress_id?> mb-4<?=$item_class?>" data-id="<?=$pprogress_id?>">
-								<div class="pprogress pprogress-<?=$pprogress_id?> border border-dark h-100 bg-black position-relative pb-5">
-									<div class="row g-0 progressing-bar pprogress-progress text-center text-yellow">
-										<div class="col pprogress-proc1">
+							<div class="col-lg-3 col-md-6 <?=$slug?>-item <?=$slug?>-item-<?=$pprogress_id?> mb-4<?=$item_class?>" data-id="<?=$pprogress_id?>">
+								<div class="<?=$slug?> <?=$slug?>-<?=$pprogress_id?> border border-dark h-100 bg-black position-relative pb-5">
+									<div class="row g-0 progressing-bar <?=$slug?>-progress text-center text-yellow">
+										<div class="col <?=$slug?>-proc1">
 										<?php
 										if($pprogress_data['proc1']!='') {
 											?>
@@ -84,7 +86,7 @@ if($pprogress_cats && $current_ppcustomer) {
 										}
 										?>
 										</div>
-										<div class="col pprogress-proc2">
+										<div class="col <?=$slug?>-proc2">
 											<?php
 											if($pprogress_data['proc2']!='') {
 												?>
@@ -95,7 +97,7 @@ if($pprogress_cats && $current_ppcustomer) {
 											}
 											?>
 										</div>
-										<div class="col pprogress-proc3">
+										<div class="col <?=$slug?>-proc3">
 											<?php
 											if($pprogress_data['proc3']!='') {
 												?>
@@ -106,7 +108,7 @@ if($pprogress_cats && $current_ppcustomer) {
 											}
 											?>
 										</div>
-										<div class="col pprogress-proc4">
+										<div class="col <?=$slug?>-proc4">
 											<?php
 											if($pprogress_data['proc4']!='') {
 												?>
@@ -118,8 +120,8 @@ if($pprogress_cats && $current_ppcustomer) {
 											?>
 										</div>	
 									</div>
-									<div class="pprogress-thumbnail position-relative">
-										<div class="pprogress-images position-absolute w-100 h-100<?php echo ($pprogress_data['images'])?' z-2':''; ?>">
+									<div class="<?=$slug?>-thumbnail position-relative">
+										<div class="<?=$slug?>-images position-absolute w-100 h-100<?php echo ($pprogress_data['images'])?' z-2':''; ?>">
 											<?php
 											if($pprogress_data['images']) {
 												$index = 0;
@@ -137,8 +139,8 @@ if($pprogress_cats && $current_ppcustomer) {
 											}
 											?>
 										</div>
-										<div class="pprogress-control position-absolute top-0 start-0 p-1 z-3 d-flex flex-wrap">
-											<div class="pprogress-default-content">
+										<div class="<?=$slug?>-control position-absolute top-0 start-0 p-1 z-3 d-flex flex-wrap">
+											<div class="<?=$slug?>-default-content">
 											<?php
 											if($default['content']!='') {
 												$pprogress_content = '<div class="copy-text">'.wp_format_content($default['content']).'</div><div class="text-end mb-3">';
@@ -156,7 +158,7 @@ if($pprogress_cats && $current_ppcustomer) {
 											}
 											?>
 											</div>
-											<div class="pprogress-content">
+											<div class="<?=$slug?>-content">
 											<?php
 										
 											if($pprogress_data['content']!='') {
@@ -196,25 +198,25 @@ if($pprogress_cats && $current_ppcustomer) {
 											?>
 										</div>
 
-										<div class="pprogress-control position-absolute bottom-0 end-0 m-1 z-3">
-										<?php if(current_user_can('edit_pprogresss')) { ?>
+										<div class="<?=$slug?>-control position-absolute bottom-0 end-0 m-1 z-3">
+										<?php if($shortcode->can_edit()) { ?>
 											<div class="d-flex mt-2 justify-content-end">
-												<button class="pprogress-data btn btn-sm btn-info ms-1 dashicons-before dashicons-info-outline" type="button" data-bs-toggle="modal" data-bs-target="#pprogress-data" data-pprogress="<?=$pprogress_id?>" data-pprogress-title="<?php echo esc_attr(get_the_title( $pprogress_id )); ?>">
+												<button class="<?=$slug?>-data btn btn-sm btn-info ms-1 dashicons-before dashicons-info-outline" type="button" data-bs-toggle="modal" data-bs-target="#<?=$slug?>-data" data-<?=$slug?>="<?=$pprogress_id?>" data-<?=$slug?>-title="<?php echo esc_attr(get_the_title( $pprogress_id )); ?>">
 												</button>
 											</div>
 											<div class="d-flex mt-2 justify-content-end">
-												<button class="pprogress-toggle btn btn-sm btn-danger ms-1" type="button" data-ppcustomer="<?=$current_ppcustomer->term_id?>" data-pprogress="<?=$pprogress_id?>" data-pprogress-title="<?php echo esc_attr(get_the_title( $pprogress_id )); ?>" title="<?php echo (in_array($pprogress_id, $pprogress_removed))?'Sử dụng':'Loại bỏ'; ?>"></button>
+												<button class="<?=$slug?>-toggle btn btn-sm btn-danger ms-1" type="button" data-ppcustomer="<?=$current_ppcustomer->term_id?>" data-<?=$slug?>="<?=$pprogress_id?>" data-<?=$slug?>-title="<?php echo esc_attr(get_the_title( $pprogress_id )); ?>" title="<?php echo (in_array($pprogress_id, $pprogress_removed))?'Sử dụng':'Loại bỏ'; ?>"></button>
 
-												<button class="pprogress-show btn btn-sm btn-danger text-yellow ms-1" type="button" data-ppcustomer="<?=$current_ppcustomer->term_id?>" data-pprogress="<?=$pprogress_id?>" data-pprogress-title="<?php echo esc_attr(get_the_title( $pprogress_id )); ?>" title="Ẩn/Hiện"></button>
+												<button class="<?=$slug?>-show btn btn-sm btn-danger text-yellow ms-1" type="button" data-ppcustomer="<?=$current_ppcustomer->term_id?>" data-<?=$slug?>="<?=$pprogress_id?>" data-<?=$slug?>-title="<?php echo esc_attr(get_the_title( $pprogress_id )); ?>" title="Ẩn/Hiện"></button>
 
-												<a href="<?php echo get_edit_post_link( $pprogress_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
+												<a href="<?php echo esc_url(get_edit_post_link( $pprogress_id )); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 											
-												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-pprogress" data-ppcustomer="<?=$current_ppcustomer->term_id?>" data-pprogress="<?=$pprogress_id?>" data-pprogress-title="<?php echo esc_attr(get_the_title( $pprogress_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
+												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?=$slug?>" data-ppcustomer="<?=$current_ppcustomer->term_id?>" data-<?=$slug?>="<?=$pprogress_id?>" data-<?=$slug?>-title="<?php echo esc_attr(get_the_title( $pprogress_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											</div>
 										<?php } ?>
 										</div>
 										
-										<div class="pprogress-control zalo-link position-absolute top-0 end-0 p-1 d-flex z-3">
+										<div class="<?=$slug?>-control zalo-link position-absolute top-0 end-0 p-1 d-flex z-3">
 										<?php if($pprogress_data['zalo']) { ?>
 											<a class="btn btn-sm btn-danger btn-shadow fw-bold ms-1" href="<?=esc_url($pprogress_data['zalo'])?>" target="_blank">Zalo</a>
 										<?php } ?>
@@ -223,7 +225,7 @@ if($pprogress_cats && $current_ppcustomer) {
 										<?php } ?>
 										</div>
 
-										<div class="pprogress-control position-absolute start-0 bottom-0 p-1 z-3">
+										<div class="<?=$slug?>-control position-absolute start-0 bottom-0 p-1 z-3">
 											<div class="d-flex">
 												<?php
 												if($default['pcpath']) {
@@ -249,7 +251,7 @@ if($pprogress_cats && $current_ppcustomer) {
 													<?php
 												}
 												?>
-												<div class="pprogress-media">
+												<div class="<?=$slug?>-media">
 												<?php
 												if($pprogress_data['media_link']) {
 													$url_parse = parse_url($pprogress_data['media_link']);
@@ -263,8 +265,8 @@ if($pprogress_cats && $current_ppcustomer) {
 											</div>
 										</div>
 									</div>
-									<div class="pprogress-info text-center px-1 pb-2">
-										<div class="pprogress-title pt-3 mb-1 fs-5 text-green text-uppercase">
+									<div class="<?=$slug?>-info text-center px-1 pb-2">
+										<div class="<?=$slug?>-title pt-3 mb-1 fs-5 text-green text-uppercase">
 											<?php echo esc_html(get_the_title( $pprogress_id )); ?>
 										</div>
 										<?php
@@ -272,7 +274,7 @@ if($pprogress_cats && $current_ppcustomer) {
 										if($default['phone']) {
 											$phone_number_2 = sanitize_phone_number($default['phone']);
 											?>
-											<div class="pprogress-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
+											<div class="<?=$slug?>-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
 												<span class="text-yellow fw-bold"><?php echo esc_html($default['phone']); ?></span>
 												<?php
 												if($phone_number_2!='') {
@@ -289,7 +291,7 @@ if($pprogress_cats && $current_ppcustomer) {
 										if($pprogress_data['phone']) {
 											$phone_number_2 = sanitize_phone_number($pprogress_data['phone']);
 											?>
-											<div class="pprogress-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
+											<div class="<?=$slug?>-phone mb-1 d-flex justify-content-center align-items-center flex-wrap">
 												<span class="text-red fw-bold"><?php echo esc_html($pprogress_data['phone']); ?></span>
 												<?php
 												if($phone_number_2!='') {
@@ -306,7 +308,7 @@ if($pprogress_cats && $current_ppcustomer) {
 										if($default['pconnect']) {
 											$phone_number_2 = sanitize_phone_number($default['pconnect']);
 											?>
-											<div class="pprogress-pconnect mb-1 d-flex justify-content-center align-items-center flex-wrap">
+											<div class="<?=$slug?>-pconnect mb-1 d-flex justify-content-center align-items-center flex-wrap">
 												<span class="text-yellow fw-bold"><?php echo esc_html($default['pconnect']); ?></span>
 												<?php
 												if($phone_number_2!='') {
@@ -322,7 +324,7 @@ if($pprogress_cats && $current_ppcustomer) {
 										if($pprogress_data['pconnect']) {
 											$phone_number_2 = sanitize_phone_number($pprogress_data['pconnect']);
 											?>
-											<div class="pprogress-pconnect mb-1 d-flex justify-content-center align-items-center flex-wrap">
+											<div class="<?=$slug?>-pconnect mb-1 d-flex justify-content-center align-items-center flex-wrap">
 												<span class="text-red fw-bold"><?php echo esc_html($pprogress_data['pconnect']); ?></span>
 												<?php
 												if($phone_number_2!='') {
@@ -337,7 +339,7 @@ if($pprogress_cats && $current_ppcustomer) {
 
 										
 										?>
-										<div class="pprogress-estimate d-flex justify-content-center align-items-center flex-wrap">
+										<div class="<?=$slug?>-estimate d-flex justify-content-center align-items-center flex-wrap">
 											<?php if($pprogress_data['estimate']) { ?>
 											<a href="<?=esc_url($pprogress_data['estimate'])?>" class="btn btn-sm btn-danger m-1" target="_blank">Chi tiết</a>
 											<?php } ?>
@@ -349,7 +351,7 @@ if($pprogress_cats && $current_ppcustomer) {
 											<?php } ?>
 										</div>
 											
-										<div class="d-flex flex-wrap justify-content-center pprogress-links">
+										<div class="d-flex flex-wrap justify-content-center <?=$slug?>-links">
 											<?php
 											if($pprogress_data['link1']!='') {
 												?>
