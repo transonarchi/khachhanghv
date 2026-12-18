@@ -30,8 +30,14 @@ class Admin_Recruitments {
 	}
 
 	public function ajax_check_recruitment_exists() {
+		check_ajax_referer( 'check_recruitment_exists', 'nonce' );
+
+		if ( ! current_user_can( 'edit_recruitments' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+
 		$id = isset($_POST['id']) ? absint($_POST['id']) : 0;
-		$phone_number = isset($_POST['phone_number']) ? sanitize_phone_number($_POST['phone_number']) : '';
+		$phone_number = isset($_POST['phone_number']) && is_string($_POST['phone_number']) ? sanitize_phone_number(wp_unslash($_POST['phone_number'])) : '';
 
 		$phone_number_exists = false;
 
@@ -79,10 +85,13 @@ class Admin_Recruitments {
 			return;
 		}
 
+		if(!Admin_Post_Types::verify_nonce('recruitment', $post_id)) {
+			return;
+		}
 
-		if(isset($_POST['fw_options']['recruitment_note'])) {
+		if(isset($_POST['fw_options']['recruitment_note']) && is_string($_POST['fw_options']['recruitment_note'])) {
 			global $wpdb;
-			$phone_number = sanitize_phone_number($_POST['fw_options']['recruitment_note']);
+			$phone_number = sanitize_phone_number(wp_unslash($_POST['fw_options']['recruitment_note']));
 
 			update_post_meta( $post_id, '_recruitment_phone', $phone_number );
 			
@@ -100,9 +109,9 @@ class Admin_Recruitments {
 
 	public function enqueue_scripts($hook) {
 		global $post_type;
-		if(($hook=='post.php' || $hook=='edit.php') && $post_type=='recruitment') {
+		if(($hook=='post.php' || $hook=='post-new.php' || $hook=='edit.php') && $post_type=='recruitment') {
 			wp_enqueue_script( 'recruitment', THEME_URI.'/assets/js/admin-recruitment.js', array('jquery'), '1.0', false );
-			
+			wp_localize_script( 'recruitment', 'hvRecruitment', [ 'nonce' => wp_create_nonce( 'check_recruitment_exists' ) ] );
 		}
 	}
 

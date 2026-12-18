@@ -21,7 +21,7 @@ window.addEventListener('DOMContentLoaded', function(){
 				type: 'post',
 				dataType: 'json',
 				async: false,
-				data: {action:'check_recruitment_exists', phone_number:phone_number, id:id},
+				data: {action:'check_recruitment_exists', phone_number:phone_number, id:id, nonce:(window.hvRecruitment ? hvRecruitment.nonce : '')},
 				beforeSend: function(xhr) {
 					phone_number_el.prop('disabled', true);
 				},

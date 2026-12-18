@@ -8,8 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Chống trùng URL web / URL Facebook khi lưu bài của 3 module Ảnh (media, mexterior, mconstruction): bài trùng bị chuyển nháp,
  * redirect kèm `?duplicate=1` và in thông báo. Mỗi post type có 1 đối tượng (Admin_Post_Types tạo theo khóa `extra` =
- * `duplicate_web_fb` trong Type_Catalog::POST_TYPES); mỗi đối tượng tự gắn `admin_notices` nên `?duplicate=1` in 3 thông báo
- * giống nhau (lỗi vụn A3, giữ nguyên, sửa ở PR riêng).
+ * `duplicate_web_fb` trong Type_Catalog::POST_TYPES); mỗi đối tượng chỉ in thông báo khi đang mở đúng post type của nó
+ * (trước 4.28.0 cả 3 đối tượng đều in nên `?duplicate=1` hiện 3 thông báo giống nhau).
+ * Lưu `_domain_web`, `_fb_page_url` chỉ khi nonce hợp lệ (cùng cơ chế nonce ô thumbnail của Admin_Post_Types).
  */
 class Admin_Duplicate_Web_Fb {
 
@@ -36,6 +37,11 @@ class Admin_Duplicate_Web_Fb {
 			return;
 		}
 
+		$screen = get_current_screen();
+		if (!$screen || $screen->post_type!==$this->slug) {
+			return;
+		}
+
 		echo '<div class="notice notice-error is-dismissible">
 				<p>Trùng lặp URL web hoặc URL facebook.</p>
 			</div>';
@@ -54,12 +60,16 @@ class Admin_Duplicate_Web_Fb {
 			return;
 		}
 
+		if(!Admin_Post_Types::verify_nonce($this->slug, $post_id)) {
+			return;
+		}
 
-		if(isset($_POST['fw_options']['web']) && isset($_POST['fw_options']['fb'])) {
+		if(isset($_POST['fw_options']['web']) && isset($_POST['fw_options']['fb'])
+			&& is_string($_POST['fw_options']['web']) && is_string($_POST['fw_options']['fb'])) {
 			global $wpdb;
 			//$domain_web = get_domain($_POST['fw_options']['web']);
-			$domain_web = untrailingslashit($_POST['fw_options']['web']);
-			$fb_page_url = normalize_facebook_page_url($_POST['fw_options']['fb']);
+			$domain_web = untrailingslashit(trim(wp_strip_all_tags(wp_unslash($_POST['fw_options']['web']))));
+			$fb_page_url = normalize_facebook_page_url(wp_strip_all_tags(wp_unslash($_POST['fw_options']['fb'])));
 			
 			$web_exists = ($domain_web!='' && $this->web_exists($domain_web, $post_id));
 			$fb_exists = ($fb_page_url!='' && $this->fb_exists($fb_page_url, $post_id));
@@ -73,8 +83,9 @@ class Admin_Duplicate_Web_Fb {
 				});
 			}
 
-			update_post_meta($post_id, '_domain_web', $domain_web);
-			update_post_meta($post_id, '_fb_page_url', $fb_page_url);
+			// update_post_meta tự unslash: slash lại để lưu đúng chuỗi
+			update_post_meta($post_id, '_domain_web', wp_slash($domain_web));
+			update_post_meta($post_id, '_fb_page_url', wp_slash($fb_page_url));
 		}
 
 	}
