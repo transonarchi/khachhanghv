@@ -2,17 +2,18 @@ document.addEventListener('DOMContentLoaded', function(e){
 	const chunkSize = 2* 1024 * 1024; // 2MB
 	
 	jQuery(function($){
-		$(document).on('click', '.work-attachment-delete', function(e){
+
+		$(document).on('click', '.__SLUG__-attachment-delete', function(e){
 			let $button = $(this),
 				option = $button.data('option'),
-				employee = parseInt($button.data('employee')),
-				work = parseInt($button.data('work')),
+				__CTXP__ = parseInt($button.data('__CTXP__')),
+				__SLUG__ = parseInt($button.data('__SLUG__')),
 				attachment = parseInt($button.data('attachment')),
 				basename = $button.data('basename');
 
 			if(confirm('Xóa file "'+basename+'"?')) {
 				$button.prop('disabled', true);
-				fetch(API.root+"/v1/work/attachment-delete", {
+				fetch(API.root+"/v1/__SLUG__/attachment-delete", {
 					method: "DELETE",
 					headers: {
 						"Content-Type": "application/json",
@@ -20,14 +21,14 @@ document.addEventListener('DOMContentLoaded', function(e){
 					},
 					body: JSON.stringify({
 						option: option,
-						employee: employee,
-						work: work,
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__,
 						attachment: attachment
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
-					get_work_info(employee, work, false);
+					get___SLUG___info(__CTXP__, __SLUG__, false);
 					$('.attachment-wrap-'+attachment).remove();
 					$button.remove();
 				})
@@ -42,19 +43,19 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('#work-data').on('show.bs.modal', function (event) {
+		$('#__SLUG__-data').on('show.bs.modal', function (e) {
 			let $modal = $(this),
-				$button = $(event.relatedTarget)
+				$button = $(e.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,work = $button.data('work')
-				,work_title = $button.data('work-title')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
-			$('#work-data-label').text(work_title);
+			$('#__SLUG__-data-label').text(__SLUG___title);
 			$button.prop('disabled', true);
 
-			const url = buildGetUrl(API.root+"/v1/work/data", {
-				id: work
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/data", {
+				id: __SLUG__
 			});
 
 			fetch(url, {
@@ -75,34 +76,33 @@ document.addEventListener('DOMContentLoaded', function(e){
 			.finally(() => {
 				$button.prop('disabled', false);
 			});
-			
 		}).on('hidden.bs.modal', function (e) {
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			$('#work-data-label').text('');
+			$('#__SLUG__-data-label').text('');
 			$body.html('Đang tải...');
 		});
-
-		// work
+		
+		// __SLUG__
 		let uploadId = '';
 		let upload_controller = null;
 
-		$('#edit-work').on('show.bs.modal', function (event) {
+		$('#edit-__SLUG__').on('show.bs.modal', function (e) {
 			let $modal = $(this),
-				$button = $(event.relatedTarget)
+				$button = $(e.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,employee = $button.data('employee')
-				,work = $button.data('work')
-				,work_title = $button.data('work-title')
+				,__CTXP__ = $button.data('__CTXP__')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
-			$('#edit-work-label').text(work_title);
+			$('#edit-__SLUG__-label').text(__SLUG___title);
 			$button.prop('disabled', true);
 
-			const url = buildGetUrl(API.root+"/v1/work/edit-form", {
-				employee:employee,
-				work:work
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/edit-form", {
+				__CTXP__:__CTXP__,
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			.then(response => {
 				$body.html(response.data.form);
 				// Khởi tạo lại TinyMCE
-				wp.editor.initialize("work_content", JSON.parse($('#work_content_settings').val()));
+				wp.editor.initialize("__SLUG___content", JSON.parse($('#__SLUG___content_settings').val()));
 			})
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
@@ -129,9 +129,9 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			wp.editor.remove('work_content');
+			wp.editor.remove('__SLUG___content');
 
-			$('#edit-work-label').text('');
+			$('#edit-__SLUG__-label').text('');
 			$body.html('');
 
 			if(upload_controller) {
@@ -139,10 +139,10 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		function get_work_info(employee, work, save=true) {
-			const url = buildGetUrl(API.root+"/v1/work/get-info", {
-				employee:employee,
-				work:work
+		function get___SLUG___info(__CTXP__, __SLUG__, save=true) {
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/get-info", {
+				__CTXP__:__CTXP__,
+				__SLUG__:__SLUG__
 			});
 
 			fetch(url, {
@@ -154,17 +154,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				$('.work-'+work+' .work-content').html(response.data['content']);
-				$('.work-'+work+' .work-info').html(response.data['info']);
-				$('.work-'+work+' .zalo-link').html(response.data['zalo']);
-				$('.work-'+work+' .file-download').html(response.data['file']);
-				$('.work-'+work+' .work-proc1').html(response.data['proc1']);
-				$('.work-'+work+' .work-proc2').html(response.data['proc2']);
-				$('.work-'+work+' .work-proc3').html(response.data['proc3']);
-				$('.work-'+work+' .work-proc4').html(response.data['proc4']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content').html(response.data['content']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-info').html(response.data['info']);
+				$('.__SLUG__-'+__SLUG__+' .zalo-link').html(response.data['zalo']);
+				$('.__SLUG__-'+__SLUG__+' .file-download').html(response.data['file']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc1').html(response.data['proc1']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc2').html(response.data['proc2']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc3').html(response.data['proc3']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc4').html(response.data['proc4']);
 
 				// ✅ Sau khi nội dung được thêm vào DOM, khởi tạo popover mới
-				$('.work-'+work+' .work-content [data-bs-toggle="popover"]').each(function() {
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content [data-bs-toggle="popover"]').each(function() {
 					new bootstrap.Popover(this, {
 						html: true,
 						sanitize: false, // ⚠️ Bắt buộc tắt sanitize ở đây
@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				});
 				
 				if(save) {
-					$('#edit-work .btn-close').trigger('click');
+					$('#edit-__SLUG__ .btn-close').trigger('click');
 				}
 			})
 			.catch(error => {
@@ -182,17 +182,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		}
 
-		$(document).on('submit', '#frm-edit-work', function(e){
+		$(document).on('submit', '#frm-edit-__SLUG__', function(e){
 			e.preventDefault();
 			let $form = $(this)
 				,formData = new FormData($form[0])
 				,$button = $form.find('[type="submit"]')
-				,$response = $('#edit-work-response')
+				,$response = $('#edit-__SLUG__-response')
 				;
 			$button.prop('disabled', true);
 			$response.html('<p class="text-info">Đang xử lý...</p>');
 
-			fetch(API.root+"/v1/work/update", {
+			fetch(API.root+"/v1/__SLUG__/update", {
 				method: "POST",
 				headers: {
 					"X-WP-Nonce": API.nonce
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				get_work_info(formData.get('employee'), formData.get('work'));
+				get___SLUG___info(formData.get('__CTXP__'), formData.get('__SLUG__'));
 				$response.html(response.data.msg);
 			})
 			.catch(error => {
@@ -214,21 +214,20 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		});
 
-		$(document).on('click', '#work_remove_file', function(e){
+		$(document).on('click', '#__SLUG___remove_file', function(e){
 			e.preventDefault();
 			let $this = $(this), $wrap = $this.closest('.input-group');
-			$('#work_file_id').val('');
+			$('#__SLUG___file_id').val('');
 			$this.prop('disabled', true);
 			$wrap.find('.form-control').html('');
-
 		});
 
-		$(document).on('input', '#work_file', function() {
+		$(document).on('input', '#__SLUG___file', function() {
 			let $input = $(this), $form = $input.closest('form'), files = $input.prop('files');
-			$input.closest('[for="work_file"]').find('.form-control').text($input.val().split('\\').pop());
+			$input.closest('[for="__SLUG___file"]').find('.form-control').text($input.val().split('\\').pop());
 			
-			let employee = $form.find('#employee').val(),
-				work = $form.find('#work').val(),
+			let __CTXP__ = $form.find('#__CTXP__').val(),
+				__SLUG__ = $form.find('#__SLUG__').val(),
 				$uploaded = $form.find('#attachment-uploaded'),
 				$uploaded_error = $form.find('#attachment-uploaded-error'),
 				$upload_bar = $form.find('#attachment-upload-bar');
@@ -244,9 +243,9 @@ document.addEventListener('DOMContentLoaded', function(e){
 
 				$uploaded.removeClass('d-none');
 				$upload_bar.addClass('d-none').removeClass('d-flex');
-				
+					
 				$input.prop('files', new DataTransfer().files);
-				$input.closest('[for="work_file"]').find('.form-control').text('');
+				$input.closest('[for="__SLUG___file"]').find('.form-control').text('');
 
 			});
 
@@ -282,15 +281,15 @@ document.addEventListener('DOMContentLoaded', function(e){
 					formData.append('fileName', file.name);
 					formData.append('chunkIndex', chunkIndex);
 					formData.append('totalChunks', totalChunks);
-					formData.append('employee', employee);
-					formData.append('work', work);
+					formData.append('__CTXP__', __CTXP__);
+					formData.append('__SLUG__', __SLUG__);
 
 					if (upload_controller) {
 						upload_controller.abort();
 					}
 					upload_controller = new AbortController();
 
-					fetch(API.root+"/v1/work/chunk_upload", {
+					fetch(API.root+"/v1/__SLUG__/chunk_upload", {
 						method: "POST",
 						signal: upload_controller.signal,
 						headers: {
@@ -317,17 +316,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 						uploadNext(uploadedChunks);
 
 						if(response.data.completed) {
-							$uploaded.find('#work_file_id').val(response.data.file_id);
-							$uploaded.find('#work_remove_file').prop('disabled', false);
+							$uploaded.find('#__SLUG___file_id').val(response.data.file_id);
+							$uploaded.find('#__SLUG___remove_file').prop('disabled', false);
 							$uploaded.find('.form-control').text(response.data.filename);
 
-							get_work_info(employee, work, false);
+							get___SLUG___info(__CTXP__, __SLUG__, false);
 
 							setTimeout(function(){
 								$uploaded.removeClass('d-none');
 								$upload_bar.addClass('d-none').removeClass('d-flex');
 								$input.prop('files', new DataTransfer().files);
-								$input.closest('[for="work_file"]').find('.form-control').text('');
+								$input.closest('[for="__SLUG___file"]').find('.form-control').text('');
 							},1000);
 						} else if (chunkIndex == totalChunks) {
 							$uploaded_error.html(response.data.msg);
@@ -339,7 +338,8 @@ document.addEventListener('DOMContentLoaded', function(e){
 					});
 				}
 
-				fetch(API.root+"/v1/work/check_uploaded_chunks", {
+				// Gọi để kiểm tra chunk đã upload (resume)
+				fetch(API.root+"/v1/__SLUG__/check_uploaded_chunks", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
@@ -369,32 +369,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.work-show').on('click', function(e){
+		$('.__SLUG__-show').on('click', function(e){
 			let $this = $(this),
-				employee = $this.data('employee'),
-				work = $this.data('work'),
-				work_title = $this.data('workTitle'),
-				$work = $('.work-item-'+work);
+				__CTXP__ = $this.data('__CTXP__'),
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $('.__SLUG__-item-'+__SLUG__);
 
-			if(confirm('Ẩn/Hiện "'+work_title+'" ?')) {
+			if(confirm('Ẩn/Hiện "'+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/work/toggle-hide", {
+				fetch(API.root+"/v1/__SLUG__/__TOGGLE__", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						employee: employee,
-						work: work
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					if(response.data.status===1) {
-						$work.addClass('active');
+						$__SLUG__.addClass('active');
 					} else if(response.data.status===-1) {
-						$work.removeClass('active');
+						$__SLUG__.removeClass('active');
 					}
 				})
 				.catch(error => {
@@ -408,32 +408,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.work-toggle').on('click', function(e){
+		$('.__SLUG__-toggle').on('click', function(e){
 			let $this = $(this),
-				employee = $this.data('employee'),
-				work = $this.data('work'),
-				work_title = $this.data('workTitle'),
-				$work = $('.work-item-'+work);
+				__CTXP__ = $this.data('__CTXP__'),
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$__SLUG__ = $('.__SLUG__-item-'+__SLUG__);
 
-			if(confirm((($work.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+work_title+'" ?')) {
+			if(confirm((($__SLUG__.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/work/toggle", {
+				fetch(API.root+"/v1/__SLUG__/toggle", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						employee: employee,
-						work: work
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
 					if(response.data.status===1) {
-						$work.addClass('removed');
+						$__SLUG__.addClass('removed');
 					} else if(response.data.status===-1) {
-						$work.removeClass('removed');
+						$__SLUG__.removeClass('removed');
 					}
 				})
 				.catch(error => {
@@ -447,26 +447,26 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$(".work-sortable").each(function(){
+		$(".__SLUG__-sortable").each(function(){
 			let $sortable = $(this);
-			if($sortable.find('.work-item').length>1) {
+			if($sortable.find('.__SLUG__-item').length>1) {
 				$sortable.sortable({
 					zIndex: 1022,
-					handle: '.work-thumbnail',
+					handle: '.__SLUG__-thumbnail',
 					placeholder: "col-lg-3 col-md-6 mb-4 bg-secondary",
-					update: function( event, ui ) {
-						let $list = $(event.target),
-							$items = $list.find('.work-item'),
+					update: function( e, ui ) {
+						let $list = $(e.target),
+							$items = $list.find('.__SLUG__-item'),
 							ids = [];
 						$.each($items, function(){
 							ids.push($(this).data('id'));
 						});
 
-						fetch(API.root+"/v1/work/sort", {
+						fetch(API.root+"/v1/__SLUG__/sort", {
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json",
-								"X-WP-Nonce": API.nonce
+								"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 							},
 							body: JSON.stringify({
 								ids:ids
@@ -477,6 +477,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 							//console.log(response);
 						})
 						.catch(error => {
+							// Phân phối xử lý dựa trên mã lỗi HTTP
 							HV.showError(error, function (msg) { console.log(msg); });
 						});
 					}
@@ -488,13 +489,13 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $button = $(this),
 				id = $button.data('id'),
 				direction = $button.data('direction'),
-				$work_items = $('.work-item-'+id);
+				$__SLUG___items = $('.__SLUG__-item-'+id);
 
-			$work_items.each(function(item) {
+			$__SLUG___items.each(function(item) {
 				let $item = $(this),
 					$btns = $item.find('.arrange-item'),
 					$items_wrap = $item.closest('.items'),
-					$items = $items_wrap.find('.work-item'),
+					$items = $items_wrap.find('.__SLUG__-item'),
 					ids = [];
 
 				$items.each(function(){
@@ -504,7 +505,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				$btns.prop('disabled', true);
 				$btns.removeClass('btn-warning').addClass('btn-secondary');
 				
-				fetch(API.root+"/v1/work/arrange-item", {
+				fetch(API.root+"/v1/__SLUG__/arrange-item", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
