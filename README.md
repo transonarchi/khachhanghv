@@ -57,7 +57,8 @@ modules/
                                mconstruction (mconstruction, media, mexterior), knowledge (knowledge, group),
                                business (business, plan), bidfurniture (bidfurniture, efurniture),
                                design (design, expert), documents (documents, collaboration),
-                               cpricing (cpricing, task), architecture (architecture, interior)
+                               cpricing (cpricing, task), architecture (architecture, interior),
+                               advert (advert, event, investment, billboard, work)
   cuong/ exterior/ filming/ furniture/ ngoc/ regulation/
   facebook/ google/ tiktok/ website/ zalo/ idea/ collection/ posting/ notion/ supervision/ ts24k/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
@@ -186,6 +187,19 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.20.0 – Gom Kinh doanh, Sự kiện, Đầu tư, Biển bảng, Nhân sự thành nhóm `advert` (Đợt 3, nhóm 4)
+- `advert`, `event`, `investment`, `billboard`, `work` chuyển thành nhóm `modules/_shared/families/advert/` (lớp `HV_Advert_Family_Module` + `view.php`),
+  JS thành mẫu `modules/_shared/js/advert-family.js` (`__SLUG__`, `__CTXP__` = tên tham số ngữ cảnh `version`/`customer`/`investor`/`construct`/`employee`, `__TOGGLE__` = tên route ẩn/hiện).
+  Mỗi module chỉ còn `module.php`; xóa `class-<slug>-module.php`, `views/`, `static/` riêng. CSS giữ nguyên (`advert-family.css` / `billboard-family.css` theo từng module).
+- Chỉ gom, không đổi hành vi: slug/post type/taxonomy/quyền/option (kể cả `phone_number_label`, `phone_number` không tiền tố của billboard)/template, route + tham số + response (kể cả thứ tự khóa JSON),
+  term meta (`<slug>`, `_show`, `_removed`), HTML/class/id không đổi (chỉ khác khoảng trắng/xuống dòng). Giữ các vá bảo mật Đợt 1 (`attachment_in_item`, `guard_item_attachments`, `maybe_delete_attachment`, `receive_chunk`) và bản sửa L1 của event (4.17.1).
+- Khác biệt giữa các module khai báo ở khóa `family` trong `module.php` (xem `HV_Advert_Family_Module::FAMILY_DEFAULTS`):
+  `context` (global/param/taxonomy của mục ngữ cảnh, bắt buộc khai báo, thiếu thì `_doing_it_wrong`), `toggle_route` (work: `toggle-hide`), `modal_dialog`, `editor_height`, `note_label`, `note_mode` (billboard: nút số điện thoại + Zalo),
+  `info_note_both` (investment: khối info trả về của `get_info` hiện ghi chú hai dòng), `extra_urls` (work: thêm url0 "Hợp đồng" và url6..url9; `$default` chỉ có các khóa này ở work nên term meta của module khác không đổi hình dạng),
+  `file_state`, `edit_link_guard`, `form_nested`, `file_in_row`, `proc2_dup_class`, `raw_params`.
+- Giữ nguyên lỗi có sẵn L5: `work` đọc tham số ở `update`/`get_info` bằng `get_param()` không `absint` (cấu hình `raw_params`); `chunk_upload` của advert, billboard, work cũng đọc nguyên giá trị, event và investment ép `absint`. Để PR chuẩn hóa riêng.
+- Code: `modules/_shared/families/advert/class-advert-family.php`, `view.php`, `modules/_shared/js/advert-family.js`, `modules/{advert,event,investment,billboard,work}/module.php`.
 
 ### 4.19.0 – Gom HSKT và HSNT thành nhóm `architecture` (Đợt 3, nhóm 2)
 - `architecture` (HSKT) và `interior` (HSNT) chuyển thành nhóm `modules/_shared/families/architecture/` (lớp `HV_Architecture_Family_Module` + `view.php`),
