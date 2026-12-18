@@ -61,7 +61,7 @@ modules/
                                module.php: return new Card_Module('<slug>', [...]);   (17 module kiểu thẻ)
   may/                         module.php trả về MẢNG 18 Card_Module MÁY 01..18 (may01..may18), cấu hình giống collection.
                                Danh sách máy: inc/class-machines.php (lớp con của inc/class-card-group.php)
-  hangmuc/                     module.php trả về MẢNG 17 Card_Module HẠNG MỤC (sofa, tutrangtri, ketivi, ... camera),
+  hangmuc/                     module.php trả về MẢNG 23 Card_Module HẠNG MỤC (sofa, tutrangtri, ketivi, ... matbang),
                                giống MÁY 01. Danh sách: inc/class-building-items.php
   <module thuộc nhóm>/         chỉ có module.php: return new HV_<Nhóm>_Family_Module('<slug>', [...]);
   <các module còn lại>/        module.php (cấu hình), class-<slug>-module.php (nghiệp vụ),
@@ -93,7 +93,8 @@ và người dùng có quyền. Hiện có 2 nhóm:
   Tủ trang trí `tutrangtri`, Kệ tivi `ketivi`, Thang bộ `thangbo`, Thang máy `thangmay`, Cửa chính `cuachinh`,
   Cửa nhôm kính `cuanhomkinh`, Cửa thông phòng `cuathongphong`, Tủ bếp `tubep`, Bàn soạn `bansoan`, Bàn ăn `banan`,
   Lavabo `lavabo`, Trần nhà `trannha`, Nền nhà `nennha`, Diện tường `dtuong` (không dùng `dientuong` vì đã là module
-  "Diện tường + Đồ"), Ánh sáng `anhsang`, Camera `camera`. Menu admin "HẠNG MỤC", dòng menu thứ 5 `#main-menu-5`.
+  "Diện tường + Đồ"), Ánh sáng `anhsang`, Camera `camera`, Giường ngủ `giuongngu`,
+  Tủ quần áo `tuquanao`, Đảo `dao`, Tủ lửng `tulung`, Xông hơi `xonghoi`, Mặt bằng `matbang`. Menu admin "HẠNG MỤC", dòng menu thứ 5 `#main-menu-5`.
   Thêm hạng mục: thêm 1 dòng vào `Building_Items::build_slugs()`.
 
 **Trang của module:** chọn page template "<Tên>" (template ảo `<slug>.php`). `Module::render_page()` in phân quyền, tiêu đề
@@ -178,6 +179,13 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.15.0 – HẠNG MỤC thêm 6 hạng mục (23 tất cả)
+- Thêm 6 module kiểu thẻ giống các hạng mục sẵn có: **Giường ngủ** (`giuongngu`), **Tủ quần áo** (`tuquanao`),
+  **Đảo** (`dao`), **Tủ lửng** (`tulung`), **Xông hơi** (`xonghoi`), **Mặt bằng** (`matbang`): post type `<slug>`,
+  taxonomy `<slug>_cat`, quyền `read_<slug>s`/`edit_<slug>s`, option admin `<slug>_*`, template trang theo tên hạng mục,
+  menu con trong menu admin "HẠNG MỤC". Xếp sau Camera, theo thứ tự danh sách.
+- Code: `Building_Items::build_slugs()` (`inc/class-building-items.php`).
 
 ### 4.13.1 – Menu ngang nhớ trạng thái thu/mở
 - Menu ngang (`#nav-container-2`) nhớ trạng thái thu/mở giữa các trang (localStorage `hv_hmenu_collapsed`, cùng cách với cột
