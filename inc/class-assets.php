@@ -20,6 +20,29 @@ class Assets {
 		//wp_enqueue_media();
 	}
 
+	/**
+	 * Trang hiện tại có cần wp.media + wp.editor không?
+	 * Chỉ khi là trang module (page template của module) VÀ người dùng được sửa module đó (cap_edit) hoặc là quản trị.
+	 * Các chỗ dùng: form sửa nhanh (REST edit-form trả HTML, JS dựng TinyMCE), hv-applied.js, card.js, modal ghi chú quyền.
+	 * Trang không phải module (front-page, single, tìm kiếm...) không có chỗ nào dùng wp.media/wp.editor.
+	 */
+	public static function needs_editor_media() {
+		static $cache = null;
+		if ( null !== $cache ) {
+			return $cache;
+		}
+		$cache = false;
+		if ( is_user_logged_in() && is_page() ) {
+			foreach ( Modules\Registry::instance()->all() as $module ) {
+				if ( $module->is_needed_on_current_page() && ( current_user_can( 'manage_options' ) || $module->can_edit() ) ) {
+					$cache = true;
+					break;
+				}
+			}
+		}
+		return $cache;
+	}
+
 	public function editor_style() {
     	$font_url = str_replace( ',', '%2C', '//fonts.googleapis.com/css2?family=Arizonia&family=Fahkwang:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Marmelad&family=Mea+Culpa&family=Water+Brush&display=swap' );
     	add_editor_style( $font_url );
@@ -56,7 +79,12 @@ class Assets {
 		// wp_scripts()->add_data( 'jquery-core', 'group', 1 );
 		// wp_scripts()->add_data( 'jquery-migrate', 'group', 1 );
 
-		wp_enqueue_media();
+		// Media + trình soạn thảo (TinyMCE) rất nặng: chỉ nạp ở trang module mà người dùng được sửa
+		// (form sửa nhanh, chọn tệp/ảnh, ghi chú quyền). Các trang khác không dùng wp.media / wp.editor.
+		if ( self::needs_editor_media() ) {
+			wp_enqueue_media();
+			wp_enqueue_editor();
+		}
 
 		// Helper fetch/xử lý lỗi dùng chung cho JS của mọi module (HV.parseResponse, HV.showError).
 		// Nạp ở <head> để luôn sẵn sàng trước script của module (in ở footer).
@@ -104,21 +132,24 @@ class Assets {
 			$deps[] = 'owlcarousel';
 		}
 
-		wp_enqueue_editor();
-	
 		wp_enqueue_script( 'khhv', THEME_URI.'/assets/js/main.js', $deps, date('YmdHis', filemtime(THEME_DIR . '/assets/js/main.js')), true);
 
-		$users = get_users(['role'=>'manager']);
-		$select2_users = [
-			[
-				'id' => '-1',
-				'text' => '--Hủy hết--'
-			],
-			[
-				'id' => '0',
-				'text' => '--Tất cả--'
-			]
-		];
+		// Danh sách thành viên chỉ phục vụ giao diện phân quyền (Template_Tags::edit_users_can): chỉ truy vấn và in
+		// cho người có quyền edit_users, người khác nhận mảng rỗng (main.js kiểm tra theme.users.length).
+		$select2_users = [];
+		$users = current_user_can('edit_users') ? get_users(['role'=>'manager']) : [];
+		if(current_user_can('edit_users')) {
+			$select2_users = [
+				[
+					'id' => '-1',
+					'text' => '--Hủy hết--'
+				],
+				[
+					'id' => '0',
+					'text' => '--Tất cả--'
+				]
+			];
+		}
 		if($users) {
 			foreach ($users as $key => $value) {
 				$select2_users[] = [

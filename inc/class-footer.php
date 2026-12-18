@@ -61,6 +61,8 @@ class Footer {
 			</div>
 		</div>
 
+		<?php // Modal ghi chú quyền chứa wp_editor() (nạp cả TinyMCE): chỉ in cho quản trị ở trang module, nơi có nút sửa (Template_Tags::permission_note) ?>
+		<?php if ( has_role( 'administrator' ) && Assets::needs_editor_media() ) : ?>
 		<!-- Modal -->
 		<div class="modal fade" id="permission_note_edit_modal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="permission_note_edit_modal_label" aria-hidden="true">
 			<div class="modal-dialog modal-xl">
@@ -97,6 +99,7 @@ class Footer {
 				</form>
 			</div>
 		</div>
+		<?php endif; ?>
 		<?php
 	}
 
