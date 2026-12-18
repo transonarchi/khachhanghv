@@ -132,8 +132,8 @@ class Header {
 			$manage_menu_top = $this->manage_menu_top();
 			$manage_menu_middle = $this->manage_menu_middle();
 			$manage_menu_bottom = $this->manage_menu_bottom();
-			$machines_menu = $this->card_group_menu(Machines::slugs()); // dòng MÁY 01..18
-			$items_menu = $this->card_group_menu(Building_Items::slugs()); // dòng HẠNG MỤC, luôn ở dưới cùng
+			$machines_menu = $this->card_group_menu($this->ordered_group_slugs('menu_machines', Machines::slugs())); // dòng MÁY 01..18 (Menu máy tính)
+			$items_menu = $this->card_group_menu($this->ordered_group_slugs('menu_items', Building_Items::slugs())); // dòng HẠNG MỤC (Menu AI), luôn ở dưới cùng
 
 			$manage_menu = $manage_menu_top.$manage_menu_middle.$manage_menu_bottom.$machines_menu.$items_menu;
 			?>
@@ -1533,11 +1533,35 @@ class Header {
 	}
 
 	/**
+	 * Danh sách slug của 1 nhóm Card_Group theo option "Sắp xếp menu" (menu_machines = Menu máy tính, menu_items = Menu AI).
+	 * Option rỗng/chưa cấu hình => giữ nguyên toàn bộ danh sách mặc định của nhóm (lên bản mới không mất menu).
+	 * Có cấu hình => chỉ các mục đã chọn, đúng thứ tự đã chọn; bỏ slug không còn thuộc nhóm.
+	 *
+	 * @param string               $option    khóa option
+	 * @param array<string,string> $all_slugs slug => tên, từ <Nhóm>::slugs()
+	 * @return array<string,string>
+	 */
+	private function ordered_group_slugs( $option, $all_slugs ) {
+		$selected = fw_get_db_settings_option( $option, [] );
+		if ( ! $selected || ! is_array( $selected ) ) {
+			return $all_slugs;
+		}
+
+		$ordered = [];
+		foreach ( $selected as $slug ) {
+			if ( is_string( $slug ) && isset( $all_slugs[ $slug ] ) ) {
+				$ordered[ $slug ] = $all_slugs[ $slug ];
+			}
+		}
+		return $ordered;
+	}
+
+	/**
 	 * Dòng menu của 1 nhóm Card_Group (MÁY 01..18 - inc/class-machines.php, HẠNG MỤC - inc/class-building-items.php):
 	 * mỗi module có trang (template <slug>.php) và người dùng có quyền xem => 1 link.
-	 * Cố định theo thứ tự danh sách của nhóm, không nằm trong cài đặt "Sắp xếp menu".
+	 * Thứ tự và mục hiện do cài đặt "Sắp xếp menu" (menu_machines / menu_items) quyết định, xem ordered_group_slugs().
 	 *
-	 * @param array<string,string> $slugs slug => tên, từ <Nhóm>::slugs()
+	 * @param array<string,string> $slugs slug => tên, từ ordered_group_slugs() (hoặc <Nhóm>::slugs())
 	 */
 	private function card_group_menu($slugs) {
 		$menu_html = '';
@@ -2118,4 +2142,4 @@ class Header {
 	}
 }
 
-Header::instance();
+Header::instance();
