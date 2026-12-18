@@ -185,9 +185,11 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
 
 ### 4.15.1 – Vá bảo mật: xóa tệp đính kèm và upload chia nhỏ
 - `attachment-delete` (26 module) chỉ xóa tệp đang thuộc đúng phần tử (khớp giá trị lưu ở khóa `file_id`/`fileN`/`images`...); không khớp trả 404, không xóa. Trước đây ai có quyền sửa 1 module có thể xóa vĩnh viễn tệp bất kỳ trong Media.
-- `chunk_upload` (24 module) gom về một hàm dùng chung: giới hạn `totalChunks` 1..2000 (mảnh 2MB), kiểm tra `chunkIndex`/`uploadId`, kiểm tra lưu mảnh, chỉ ghép khi đủ mọi mảnh, file ghép dùng tên tạm duy nhất (hết ghi đè khi 2 người tải file trùng tên). JS và định dạng response giữ nguyên.
-- Dọn mảnh/tệp ghép cũ hơn 24 giờ: ngoài Action Scheduler, thêm WP-Cron hằng ngày khi site không có Action Scheduler.
-- Code: `View_Module::attachment_in_item()`, `View_Module::receive_chunk()` trong `inc/modules/class-view-module.php`; `inc/class-scheduler.php`.
+- Route update (27 module/family có xóa tệp) không còn nhận ID tệp tùy ý để vòng qua điều trên: `file_id`/`attachment_id` (chỉ vào qua `chunk_upload`) chỉ nhận khi bằng giá trị đang lưu hoặc rỗng; `images`/`fileN`/`contract` (chọn từ wp.media) giữ ID đang lưu, ID mới chỉ nhận nếu là tệp do chính người dùng tải lên (hoặc `manage_options`). Nhánh xóa tệp khi bỏ chọn chỉ xóa ID đã lưu trong dữ liệu. Module kiểu thẻ (`Card_Module`) không có thao tác xóa tệp nên không đổi.
+- `chunk_upload` (24 module) gom về một hàm dùng chung: giới hạn `totalChunks` 1..2000 (mảnh 2MB), kiểm tra `chunkIndex`/`uploadId`, kiểm tra lưu mảnh, chỉ ghép khi đủ mọi mảnh, file ghép dùng tên tạm duy nhất (hết ghi đè khi 2 người tải file trùng tên). Tên file tạm là md5 của `u{ID người dùng}_{uploadId}` (mảnh của 2 người không trộn nhau, không vượt giới hạn độ dài tên file); thiếu mảnh hoặc ghép lỗi thì xóa mọi mảnh để chọn lại tệp tải lại từ đầu. JS và định dạng response giữ nguyên.
+- Dọn mảnh/tệp ghép cũ hơn 24 giờ: ngoài Action Scheduler, thêm WP-Cron hằng ngày khi site không có Action Scheduler; có Action Scheduler thì gỡ lịch WP-Cron cũ, tắt theme thì gỡ lịch WP-Cron.
+- Sửa lỗi có sẵn: `abi` chunk_upload dùng `$data` chưa khai báo (làm mất dữ liệu); `espec` xóa được ảnh (`images`).
+- Code: `View_Module::attachment_in_item()`, `guard_item_attachments()`, `receive_chunk()`, `chunk_key()` trong `inc/modules/class-view-module.php`; `inc/class-scheduler.php`, `inc/class-theme.php`.
 
 ### 4.15.0 – HẠNG MỤC thêm 6 hạng mục (23 tất cả)
 - Thêm 6 module kiểu thẻ giống các hạng mục sẵn có: **Giường ngủ** (`giuongngu`), **Tủ quần áo** (`tuquanao`),
