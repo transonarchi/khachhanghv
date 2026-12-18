@@ -116,14 +116,24 @@ abstract class View_Module extends Module {
 	}
 
 	/**
-	 * Nội dung file mẫu dùng chung (modules/_shared/...) với __SLUG__ / __POST_TYPE__ đã thay bằng slug / post type của module.
+	 * Nội dung file mẫu dùng chung (modules/_shared/...) với __SLUG__ / __POST_TYPE__ đã thay bằng slug / post type của module,
+	 * và các token riêng của nhóm (template_tokens()).
 	 */
 	protected function shared_template( $rel ) {
 		$file = THEME_DIR . '/modules/_shared/' . $rel;
 		if ( ! file_exists( $file ) ) {
 			return '';
 		}
-		return str_replace( [ '__SLUG__', '__POST_TYPE__' ], [ $this->slug, $this->post_type() ], file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$tokens = array_merge( [ '__SLUG__' => $this->slug, '__POST_TYPE__' => $this->post_type() ], $this->template_tokens() );
+		return strtr( file_get_contents( $file ), $tokens ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	}
+
+	/**
+	 * Token thay thêm trong mẫu CSS/JS dùng chung, dạng ['__TOKEN__' => 'giá trị'] (mặc định không có).
+	 * Family có ngữ cảnh ghi đè, vd HV_Architecture_Family_Module trả ['__CTXP__' => 'aproject'].
+	 */
+	protected function template_tokens() {
+		return [];
 	}
 
 	/**

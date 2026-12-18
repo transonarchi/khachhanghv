@@ -3,17 +3,17 @@ document.addEventListener('DOMContentLoaded', function(e){
 
 	jQuery(function($){
 
-		$(document).on('click', '.interior-attachment-delete', function(e){
+		$(document).on('click', '.__SLUG__-attachment-delete', function(e){
 			let $button = $(this),
 				option = $button.data('option'),
-				iproject = parseInt($button.data('iproject')),
-				interior = parseInt($button.data('interior')),
+				__CTXP__ = parseInt($button.data('__CTXP__')),
+				__SLUG__ = parseInt($button.data('__SLUG__')),
 				attachment = parseInt($button.data('attachment')),
 				basename = $button.data('basename');
 
 			if(confirm('Xóa file "'+basename+'"?')) {
 				$button.prop('disabled', true);
-				fetch(API.root+"/v1/interior/attachment-delete", {
+				fetch(API.root+"/v1/__SLUG__/attachment-delete", {
 					method: "DELETE",
 					headers: {
 						"Content-Type": "application/json",
@@ -21,14 +21,14 @@ document.addEventListener('DOMContentLoaded', function(e){
 					},
 					body: JSON.stringify({
 						option: option,
-						iproject: iproject,
-						interior: interior,
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__,
 						attachment: attachment
 					})
 				})
 				.then(HV.parseResponse)
 				.then(response => {
-					get_interior_info(iproject, interior, false);
+					get___SLUG___info(__CTXP__, __SLUG__, false);
 					$('.attachment-wrap-'+attachment).remove();
 					$button.remove();
 				})
@@ -43,19 +43,19 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('#interior-data').on('show.bs.modal', function (event) {
+		$('#__SLUG__-data').on('show.bs.modal', function (event) {
 			let $modal = $(this),
 				$button = $(event.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,interior = $button.data('interior')
-				,interior_title = $button.data('interior-title')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
-			$('#interior-data-label').text(interior_title);
+			$('#__SLUG__-data-label').text(__SLUG___title);
 			$button.prop('disabled', true);
 
-			const url = buildGetUrl(API.root+"/v1/interior/data", {
-				id: interior
+			const url = buildGetUrl(API.root+"/v1/__SLUG__/data", {
+				id: __SLUG__
 			});
 
 			fetch(url, {
@@ -76,43 +76,45 @@ document.addEventListener('DOMContentLoaded', function(e){
 			.finally(() => {
 				$button.prop('disabled', false);
 			});
+			
 		}).on('hidden.bs.modal', function (e) {
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			$('#interior-data-label').text('');
+			$('#__SLUG__-data-label').text('');
 			$body.html('Đang tải...');
 		});
 		
-		// interior
-		$('#edit-interior').on('show.bs.modal', function (event) {
+		// estimate __SLUG__
+		$('#edit-__SLUG__').on('show.bs.modal', function (event) {
 			let $modal = $(this),
 				$button = $(event.relatedTarget)
 				,$body = $modal.find('.modal-body')
-				,iproject = $button.data('iproject')
-				,interior = $button.data('interior')
-				,interior_title = $button.data('interior-title')
+				,__CTXP__ = $button.data('__CTXP__')
+				,__SLUG__ = $button.data('__SLUG__')
+				,__SLUG___title = $button.data('__SLUG__-title')
 				;
 
-			$('#edit-interior-label').text(interior_title);
+			$('#edit-__SLUG__-label').text(__SLUG___title);
 			$button.prop('disabled', true);
 
-			fetch(API.root+"/v1/interior/get_edit_form", {
+			fetch(API.root+"/v1/__SLUG__/get_edit_form", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
 					"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 				},
 				body: JSON.stringify({
-					iproject:iproject,
-					interior:interior
+					__CTXP__:__CTXP__,
+					__SLUG__:__SLUG__
 				})
 			})
 			.then(HV.parseResponse)
 			.then(response => {
 				$body.html(response.data.form);
+
 				// Khởi tạo lại TinyMCE
-				wp.editor.initialize("interior_content", JSON.parse($('#interior_content_settings').val()));
+				wp.editor.initialize("__SLUG___content", JSON.parse($('#__SLUG___content_settings').val()));
 			})
 			.catch(error => {
 				// Phân phối xử lý dựa trên mã lỗi HTTP
@@ -124,38 +126,38 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $modal = $(this),
 				$body = $modal.find('.modal-body');
 
-			wp.editor.remove('interior_content');
+			wp.editor.remove('__SLUG___content');
 
-			$('#edit-interior-label').text('');
+			$('#edit-__SLUG__-label').text('');
 			$body.html('');
 		});
 
-		function get_interior_info(iproject, interior, save=true) {
-			fetch(API.root+"/v1/interior/info", {
+		function get___SLUG___info(__CTXP__, __SLUG__, save=true) {
+			fetch(API.root+"/v1/__SLUG__/info", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
 					"X-WP-Nonce": API.nonce
 				},
 				body: JSON.stringify({
-					iproject:iproject,
-					interior:interior
+					__CTXP__:__CTXP__,
+					__SLUG__:__SLUG__
 				})
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				$('.interior-'+interior+' .interior-content').html(response.data['content']);
-				$('.interior-'+interior+' .interior-info').html(response.data['info']);
-				$('.interior-'+interior+' .zalo-link').html(response.data['zalo']);
-				$('.interior-'+interior+' .interior-media').html(response.data['url0']);
-				$('.interior-'+interior+' .interior-slides').html(response.data['slides']);
-				$('.interior-'+interior+' .interior-proc1').html(response.data['proc1']);
-				$('.interior-'+interior+' .interior-proc2').html(response.data['proc2']);
-				$('.interior-'+interior+' .interior-proc3').html(response.data['proc3']);
-				$('.interior-'+interior+' .interior-proc4').html(response.data['proc4']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content').html(response.data['content']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-info').html(response.data['info']);
+				$('.__SLUG__-'+__SLUG__+' .zalo-link').html(response.data['zalo']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-media').html(response.data['url0']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-slides').html(response.data['slides']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc1').html(response.data['proc1']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc2').html(response.data['proc2']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc3').html(response.data['proc3']);
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-proc4').html(response.data['proc4']);
 
 				// ✅ Sau khi nội dung được thêm vào DOM, khởi tạo popover mới
-				$('.interior-'+interior+' .interior-content [data-bs-toggle="popover"]').each(function() {
+				$('.__SLUG__-'+__SLUG__+' .__SLUG__-content [data-bs-toggle="popover"]').each(function() {
 					new bootstrap.Popover(this, {
 						html: true,
 						sanitize: false, // ⚠️ Bắt buộc tắt sanitize ở đây
@@ -163,22 +165,22 @@ document.addEventListener('DOMContentLoaded', function(e){
 				});
 				
 				if(save) {
-					$('#edit-interior .btn-close').trigger('click');
+					$('#edit-__SLUG__ .btn-close').trigger('click');
 				}
 			});
 		}
 
-		$(document).on('submit', '#frm-edit-interior', function(e){
+		$(document).on('submit', '#frm-edit-__SLUG__', function(e){
 			e.preventDefault();
 			let $form = $(this)
 				,formData = new FormData($form[0])
 				,$button = $form.find('[type="submit"]')
-				,$response = $('#edit-interior-response')
+				,$response = $('#edit-__SLUG__-response')
 				;
 			$button.prop('disabled', true);
 			$response.html('<p class="text-info">Đang xử lý...</p>');
 
-			fetch(API.root+"/v1/interior/update", {
+			fetch(API.root+"/v1/__SLUG__/update", {
 				method: "POST",
 				headers: {
 					"X-WP-Nonce": API.nonce
@@ -187,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			})
 			.then(HV.parseResponse)
 			.then(response => {
-				get_interior_info(formData.get('iproject'), formData.get('interior'));
+				get___SLUG___info(formData.get('__CTXP__'), formData.get('__SLUG__'));
 				$response.html(response.data.msg);
 			})
 			.catch(error => {
@@ -200,24 +202,24 @@ document.addEventListener('DOMContentLoaded', function(e){
 			});
 		});
 
-		$('.interior-toggle').on('click', function(e){
+		$('.__SLUG__-toggle').on('click', function(e){
 			let $this = $(this),
-				iproject = $this.data('iproject'),
-				interior = $this.data('interior'),
-				interior_title = $this.data('interiorTitle'),
-				$item = $this.closest('.interior-item');
+				__CTXP__ = $this.data('__CTXP__'),
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$item = $this.closest('.__SLUG__-item');
 
-			if(confirm((($item.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+interior_title+'" ?')) {
+			if(confirm((($item.hasClass('removed'))?'Sử dụng "':'Loại bỏ "')+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/interior/toggle", {
+				fetch(API.root+"/v1/__SLUG__/toggle", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						iproject: iproject,
-						interior: interior
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
@@ -239,24 +241,24 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$('.interior-show').on('click', function(e){
+		$('.__SLUG__-show').on('click', function(e){
 			let $this = $(this),
-				iproject = $this.data('iproject'),
-				interior = $this.data('interior'),
-				interior_title = $this.data('interiorTitle'),
-				$item = $this.closest('.interior-item');
+				__CTXP__ = $this.data('__CTXP__'),
+				__SLUG__ = $this.data('__SLUG__'),
+				__SLUG___title = $this.data('__SLUG__Title'),
+				$item = $this.closest('.__SLUG__-item');
 
-			if(confirm('Ẩn/Hiện "'+interior_title+'" ?')) {
+			if(confirm('Ẩn/Hiện "'+__SLUG___title+'" ?')) {
 				$this.prop('disabled', true);
-				fetch(API.root+"/v1/interior/toggle-show", {
+				fetch(API.root+"/v1/__SLUG__/toggle-show", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-WP-Nonce": API.nonce // gửi theo để trong php có thông tin wp user đang đăng nhập
 					},
 					body: JSON.stringify({
-						iproject: iproject,
-						interior: interior
+						__CTXP__: __CTXP__,
+						__SLUG__: __SLUG__
 					})
 				})
 				.then(HV.parseResponse)
@@ -278,12 +280,12 @@ document.addEventListener('DOMContentLoaded', function(e){
 			}
 		});
 
-		$(document).on('click', '.interior_file_upload_button', function(e){
+		$(document).on('click', '.__SLUG___file_upload_button', function(e){
 			e.preventDefault();
-			let $wrap = $(this).closest('.interior-file-upload-wrap'),
-				$interior_file = $wrap.find('.interior_file'),
+			let $wrap = $(this).closest('.__SLUG__-file-upload-wrap'),
+				$__SLUG___file = $wrap.find('.__SLUG___file'),
 				$file_preview = $wrap.find('.file_preview'),
-				attachmentId = $interior_file.val();
+				attachmentId = $__SLUG___file.val();
 
 			let mediaUploader = wp.media({
 				title: 'Chọn hoặc upload file',
@@ -306,7 +308,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 			mediaUploader.on('select', function () {
 				const attachment = mediaUploader.state().get('selection').first().toJSON();
 
-				$interior_file.val(attachment.id);
+				$__SLUG___file.val(attachment.id);
 
 				$file_preview.find('.filename').text(attachment.filename);
 				$file_preview.find('.fileremove').removeClass('hide');
@@ -315,32 +317,32 @@ document.addEventListener('DOMContentLoaded', function(e){
 			mediaUploader.open();
 		});
 
-		$(document).on('click', '.interior-file-upload-wrap .fileremove', function(e){
+		$(document).on('click', '.__SLUG__-file-upload-wrap .fileremove', function(e){
 			e.preventDefault();
-			let $wrap = $(this).closest('.interior-file-upload-wrap'),
-				$interior_file = $wrap.find('.interior_file'),
+			let $wrap = $(this).closest('.__SLUG__-file-upload-wrap'),
+				$__SLUG___file = $wrap.find('.__SLUG___file'),
 				$file_preview = $wrap.find('.file_preview');
-			$interior_file.val('');
+			$__SLUG___file.val('');
 			$file_preview.find('.filename').text('');
 			$file_preview.find('.fileremove').addClass('hide');
 		});
 
-		$(".interior-sortable").each(function(){
+		$(".__SLUG__-sortable").each(function(){
 			let $sortable = $(this);
-			if($sortable.find('.interior-item').length>1) {
+			if($sortable.find('.__SLUG__-item').length>1) {
 				$sortable.sortable({
 					zIndex: 1022,
-					handle: '.interior-thumbnail',
+					handle: '.__SLUG__-thumbnail',
 					placeholder: "col-lg-3 col-md-6 mb-4 bg-secondary",
 					update: function( event, ui ) {
 						let $list = $(event.target),
-							$items = $list.find('.interior-item'),
+							$items = $list.find('.__SLUG__-item'),
 							ids = [];
 						$.each($items, function(){
 							ids.push($(this).data('id'));
 						});
 
-						fetch(API.root+"/v1/interior/sort", {
+						fetch(API.root+"/v1/__SLUG__/sort", {
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json",
@@ -367,13 +369,13 @@ document.addEventListener('DOMContentLoaded', function(e){
 			let $button = $(this),
 				id = $button.data('id'),
 				direction = $button.data('direction'),
-				$interior_items = $('.interior-item-'+id);
+				$__SLUG___items = $('.__SLUG__-item-'+id);
 
-			$interior_items.each(function(item) {
+			$__SLUG___items.each(function(item) {
 				let $item = $(this),
 					$btns = $item.find('.arrange-item'),
 					$items_wrap = $item.closest('.items'),
-					$items = $items_wrap.find('.interior-item'),
+					$items = $items_wrap.find('.__SLUG__-item'),
 					ids = [];
 
 				$items.each(function(){
@@ -383,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function(e){
 				$btns.prop('disabled', true);
 				$btns.removeClass('btn-warning').addClass('btn-secondary');
 				
-				fetch(API.root+"/v1/interior/arrange-item", {
+				fetch(API.root+"/v1/__SLUG__/arrange-item", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
