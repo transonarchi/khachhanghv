@@ -63,7 +63,8 @@ Muốn đổi tên hiển thị thì chỉ đổi nhãn (xem changelog 4.8.0: Qu
   Tham số dùng `arg_id()`/`arg_ids()` hoặc có `validate_callback` + `sanitize_callback`.
 - Lưu từ form admin: nonce + `current_user_can('edit_<slug>', $post_id)`. Ô `thumbnail_title` do `Admin_Post_Types` lo
   (nonce `<slug>_thumbnail_title_nonce`, action `<slug>_thumbnail_title`, hoặc nonce lõi `update-post_<ID>` cho tab cũ); post type mới chỉ cần thêm 1 dòng vào `Type_Catalog::POST_TYPES`.
-- Xuất: `esc_html`, `esc_attr`, `esc_url`, `absint`; HTML soạn thảo lọc `wp_kses_post`. SQL: `$wpdb->prepare`.
+- Hàm lưu riêng của module (khóa `extra`, đọc `$_POST['fw_options'][...]`): kiểm nonce bằng `Admin_Post_Types::verify_nonce( $slug, $post_id )` + `current_user_can`, rồi `wp_unslash` + `sanitize_*`; lưu bằng `update_post_meta( ..., wp_slash( $giá_trị ) )` (hàm này tự unslash, đừng unslash 2 lần). AJAX admin: `check_ajax_referer` + `current_user_can`, nonce đưa vào JS bằng `wp_localize_script`.
+- Xuất: `esc_html`, `esc_attr`, `esc_url`, `absint`; nội dung trong `<textarea>` dùng `esc_textarea` (không dùng `esc_attr`); HTML soạn thảo lọc `wp_kses_post`. SQL: `$wpdb->prepare`.
 - File PHP mới bắt đầu bằng `if ( ! defined( 'ABSPATH' ) ) { exit; }` (option Unyson: `if ( ! defined( 'FW' ) ) { die( 'Forbidden' ); }`).
 - Không commit `vendor/`, `private/`, khóa service account.
 
