@@ -85,17 +85,20 @@ Các thao tác chung (sắp xếp, đẩy đầu/cuối, bật/tắt, modal) s�
 cấu hình giống collection, không chép từng module mà sinh bằng vòng lặp từ `<Nhóm>::slugs()` (post type, taxonomy,
 option Unyson qua filter `fw_post_options`, menu admin gom vào 1 menu của nhóm, màn hình admin, blacklist Duplicate Post).
 Lớp con chỉ khai báo `build_slugs()` (slug => tên), `MENU_TITLE`, `MENU_ICON`, `MENU_POSITION`, `NONCE`.
-Front-end: mỗi nhóm 1 dòng menu (`Header::card_group_menu()`), cố định theo thứ tự danh sách, chỉ hiện module đã có trang
+Front-end: mỗi nhóm 1 dòng menu (`Header::card_group_menu()`), thứ tự theo Theme Settings > Sắp xếp menu ("Menu máy tính",
+"Menu AI"; để trống = theo thứ tự danh sách), chỉ hiện module đã có trang
 và người dùng có quyền. Hiện có 2 nhóm:
 - **MÁY 01..18** (`may01`..`may18`, `inc/class-machines.php`, `modules/may/module.php`): menu admin "MÁY", dòng menu thứ 4
-  `#main-menu-4`. Thêm máy: tăng `Machines::COUNT`.
+  `#main-menu-4`. Thêm máy: tăng `Machines::COUNT` (nếu đã cấu hình
+  "Menu máy tính" thì vào Sắp xếp menu thêm máy mới, không thì máy mới không hiện ở header).
 - **HẠNG MỤC** (`inc/class-building-items.php`, `modules/hangmuc/module.php`), theo thứ tự menu: Sofa `sofa`,
   Tủ trang trí `tutrangtri`, Kệ tivi `ketivi`, Thang bộ `thangbo`, Thang máy `thangmay`, Cửa chính `cuachinh`,
   Cửa nhôm kính `cuanhomkinh`, Cửa thông phòng `cuathongphong`, Tủ bếp `tubep`, Bàn soạn `bansoan`, Bàn ăn `banan`,
   Lavabo `lavabo`, Trần nhà `trannha`, Nền nhà `nennha`, Diện tường `dtuong` (không dùng `dientuong` vì đã là module
-  "Diện tường + Đồ"), Ánh sáng `anhsang`, Camera `camera`, Giường ngủ `giuongngu`,
-  Tủ quần áo `tuquanao`, Đảo `dao`, Tủ lửng `tulung`, Xông hơi `xonghoi`, Mặt bằng `matbang`. Menu admin "HẠNG MỤC", dòng menu thứ 5 `#main-menu-5`.
-  Thêm hạng mục: thêm 1 dòng vào `Building_Items::build_slugs()`.
+  "Diện tường + Đồ"), Ánh sáng `anhsang`, Camera `camera`, Giường ngủ `giuongngu`, Tủ quần áo `tuquanao`, Đảo `dao`,
+  Tủ lửng `tulung`, Xông hơi `xonghoi`, Mặt bằng `matbang`. Menu admin "HẠNG MỤC", dòng menu thứ 5 `#main-menu-5`.
+  Thêm hạng mục: thêm 1 dòng vào `Building_Items::build_slugs()` (nếu đã cấu hình "Menu AI" thì vào
+  Sắp xếp menu thêm hạng mục mới, không thì nó không hiện ở header).
 
 **Trang của module:** chọn page template "<Tên>" (template ảo `<slug>.php`). `Module::render_page()` in phân quyền, tiêu đề
 (kèm mục con theo cấu hình `sub_term_global`, vd `current_client`) và nội dung module. Cấu hình liên quan trong `module.php`:
@@ -185,7 +188,16 @@ Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` 
   **Đảo** (`dao`), **Tủ lửng** (`tulung`), **Xông hơi** (`xonghoi`), **Mặt bằng** (`matbang`): post type `<slug>`,
   taxonomy `<slug>_cat`, quyền `read_<slug>s`/`edit_<slug>s`, option admin `<slug>_*`, template trang theo tên hạng mục,
   menu con trong menu admin "HẠNG MỤC". Xếp sau Camera, theo thứ tự danh sách.
+- Nếu "Sắp xếp menu > Menu AI" đã chọn danh sách thì phải thêm 6 hạng mục này vào đó mới hiện ở header.
 - Code: `Building_Items::build_slugs()` (`inc/class-building-items.php`).
+
+### 4.14.0 – Sắp xếp menu: thêm Menu máy tính và Menu AI
+- Theme Settings > "Sắp xếp menu" thêm 2 ô chọn nhiều: **Menu máy tính** (`menu_machines`, chọn trong MÁY 01..18) và
+  **Menu AI** (`menu_items`, chọn trong HẠNG MỤC). Hai dòng menu thứ 4 và thứ 5 ở header chỉ hiện các mục đã chọn,
+  đúng thứ tự đã chọn (giống 3 dòng menu_top/middle/bottom); bản offcanvas trên mobile tự theo.
+- Để trống (chưa cấu hình) thì giữ như cũ: hiện tất cả theo thứ tự mặc định của nhóm, nên lên bản mới không mất menu.
+- Đã cấu hình thì máy/hạng mục thêm sau này phải được thêm vào ô tương ứng mới hiện ở header.
+- Code: `Header::ordered_group_slugs()` (`inc/class-header.php`), `framework-customizations/theme/options/menu-settings.php`.
 
 ### 4.13.1 – Menu ngang nhớ trạng thái thu/mở
 - Menu ngang (`#nav-container-2`) nhớ trạng thái thu/mở giữa các trang (localStorage `hv_hmenu_collapsed`, cùng cách với cột
