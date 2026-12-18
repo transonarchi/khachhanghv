@@ -19,7 +19,8 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 | `inc/class-custom-types.php` | Đăng ký ~64 CPT + taxonomy (mỗi CPT có `capability_type` riêng, `map_meta_cap => true`) |
 | `inc/class-header.php` | Menu quản lý ở header, dựng theo option `menu_top/middle/bottom` |
 | `inc/class-api.php` | REST `theme-api/v1/*` dùng chung: phân quyền user, Google Drive, đếm media |
-| `inc/admin/` | Màn hình admin cho từng CPT/taxonomy |
+| `inc/admin/` | Màn hình admin cho từng CPT; taxonomy dùng lớp chung `Admin_Taxonomies` (`class-admin-taxonomies.php`), riêng `passwords`, `province`, `hotel_project` có file riêng |
+| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES`: 88 taxonomy admin, mỗi dòng gồm `kind` (`count`/`named`/`plain`/`phone`), nhãn cột, CSS; thêm taxonomy mới = thêm 1 dòng |
 | `modules/` | Mỗi chức năng nghiệp vụ 1 thư mục (xem *Kiến trúc module*); REST riêng `theme-api/v1/<slug>/*` |
 | `framework-customizations/extensions/shortcodes/shortcodes/` | Chỉ còn shortcode bố cục của page builder (section, column, text-block...) |
 | `libs/` | Thư viện front-end (Bootstrap 5, Select2, PhotoSwipe, Isotope, Owl, mark.js) |
@@ -191,6 +192,20 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.24.0 – Gom admin taxonomy thành 1 lớp + bảng khai báo (Đợt 4, PR 1)
+- Thêm `inc/class-type-catalog.php` (`Type_Catalog::TAXONOMIES`, 88 dòng) và `inc/admin/class-admin-taxonomies.php` (`Admin_Taxonomies`):
+  một lớp gắn các hook cũ cho mọi taxonomy khai báo trong bảng: `manage_edit-<tax>_columns`, `created_<tax>` (slug term = thời điểm tạo, `wp_cache_delete`), `admin_enqueue_scripts`
+  (CSS `manage-<tax>.css` handle `manage-<tax>`, thêm JS `manage-<tax>.js` cho `named`/`phone`, chỉ ở `edit-tags.php`/`term.php`). Bảng sinh bằng script từ code cũ.
+- 4 kiểu `kind`: `count` (58: bỏ cột mô tả, slug; cột "posts" đổi nhãn "Đếm"), `named` (25: đổi nhãn cột tên theo khóa `name`, "Tên nhóm" hoặc "Tên gọi"; bỏ mô tả, slug, posts; có JS),
+  `plain` (3: customer, version, construct; bỏ slug, posts), `phone` (2: employee, investor; tên "Tên gọi", mô tả "Số điện thoại"; bỏ slug, posts; có JS).
+  Khóa `css` đổi tên file CSS (`expert_cat` vẫn nạp `manage-design_cat.css` như cũ).
+- Xóa 88 file `class-admin-<taxonomy>.php` và `class-admin-content_builder.php` (lớp rỗng, không được nạp ở đâu); `class-admin.php` bỏ 88 dòng `require_once`, nạp `class-admin-taxonomies.php` tại chỗ `require_once` đầu tiên của nhóm cũ.
+  Giữ file riêng `class-admin-passwords.php`, `class-admin-province.php`, `class-admin-hotel_project.php`. `Theme::__construct` nạp `class-type-catalog.php` ngay trước `class-admin.php`.
+- Chỉ gom, không đổi hành vi: HTML `edit-tags.php`/`term.php`, cột, thứ tự CSS/JS nạp, term meta và cách lưu term, quyền giữ nguyên (đã so cũ/mới trên WordPress thật: 528 trang của 88 taxonomy trong bảng + 3 màn hình riêng và các taxonomy khác (132 taxonomy không builtin), 5 vai trò, kèm POST thêm/sửa term, diff rỗng).
+  Giữ nguyên lỗi vụn có sẵn: `manage-espec_cat.js`, `manage-estyle.js` được nạp nhưng chưa có file (404). Không còn nơi nào trong repo gọi các lớp `Admin_<...>` đã xóa.
+- Cập nhật skill `tao-module-moi`, `quy-uoc-module-khachhanghv`: taxonomy của module mới khai báo 1 dòng trong `Type_Catalog::TAXONOMIES` (không tạo `class-admin-<slug>_cat.php` nữa).
+- Code: `inc/class-type-catalog.php`, `inc/admin/class-admin-taxonomies.php`, `inc/admin/class-admin.php`, `inc/class-theme.php`.
 
 ### 4.23.0 – Gom Khách sạn, QLDA thành nhóm `advisory` (Đợt 3, nhóm 7)
 - `hotel`, `advisory` chuyển thành nhóm `modules/_shared/families/advisory/` (lớp `HV_Advisory_Family_Module` + `view.php`),

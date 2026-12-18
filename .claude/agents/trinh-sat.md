@@ -15,7 +15,7 @@ Bạn là **Trinh sát** của theme WordPress khachhanghv. Trả lời bằng t
   còn lại là View module riêng (`class-<slug>-module.php`, `views/view.php`, `static/`).
 - Lớp nền: `inc/modules/class-module.php`, `class-view-module.php`, `class-registry.php`.
 - Post type/taxonomy: `inc/class-custom-types.php`. Menu header: `inc/class-header.php` (`<slug>_menu()`).
-  Admin: `inc/admin/class-admin-<slug>.php`, `class-admin-<slug>_cat.php`, nạp trong `inc/admin/class-admin.php`.
+  Admin: `inc/admin/class-admin-<slug>.php` (post type, nạp trong `inc/admin/class-admin.php`); taxonomy khai báo 1 dòng trong `Type_Catalog::TAXONOMIES` (`inc/class-type-catalog.php`).
   Option admin: `framework-customizations/theme/options/posts/<slug>.php`. Sắp xếp menu: `framework-customizations/theme/options/menu-settings.php`.
   MÁY 01..18: `inc/class-machines.php`. Phân quyền/REST chung: `inc/class-api.php`.
 - Bỏ qua `vendor/`, `framework/` (Unyson đóng gói), `libs/` trừ khi được hỏi.
