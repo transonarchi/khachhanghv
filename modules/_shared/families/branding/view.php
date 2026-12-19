@@ -175,7 +175,7 @@ if($item_cats) {
 
 											<button class="btn-shadow <?=$this->slug?>-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-<?=$this->slug?>="<?=$item_id?>" data-<?=$this->slug?>-title="<?php echo esc_attr(get_the_title( $item_id )); ?>" data-bs-toggle="tooltip" data-bs-custom-class="violet-tooltip" title="<?php echo ($item_hide=='no')?'Ẩn':'Hiện'; ?>"></button>
 
-											<a href="<?php echo get_edit_post_link( $item_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
+											<a href="<?php echo esc_url( get_edit_post_link( $item_id ) ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 
 											<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?=$this->slug?>s" data-<?=$this->slug?>="<?=$item_id?>" data-<?=$this->slug?>s-title="<?php echo esc_attr(get_the_title( $item_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											<?php } ?>
@@ -212,9 +212,13 @@ if($item_cats) {
 											<div class="<?=$this->slug?>-slides fw-bold me-1<?=$control_rows?' mt-2':''?> text-uppercase pswp-gallery">
 												<?php
 												if($default['slides']) {
+													$shown_images = 0; // số ảnh hợp lệ đã in (ảnh đầu tiên là nút bấm)
 													foreach ($default['slides'] as $key => $slide) {
 														$src_full = wp_get_attachment_image_src( $slide['attachment_id'], 'full', false );
-														if($key==0) {
+														if(empty($src_full)) {
+															continue; // ảnh mất tệp (không lấy được kích thước)
+														}
+														if($shown_images++==0) {
 														?>
 														<a class="btn btn-sm btn-primary btn-shadow" href="<?=esc_url($src_full[0])?>" data-pswp-width="<?=$src_full[1]?>" data-pswp-height="<?=$src_full[2]?>">Slice</a>
 														<?php

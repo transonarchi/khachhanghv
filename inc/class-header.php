@@ -132,14 +132,11 @@ class Header {
 	}
 
 	/**
-	 * Mục menu kiểu "link đơn" tới trang gắn template <slug>.php: trống nếu người dùng không có quyền `read_<cap_base>s`/`edit_<cap_base>s`
+	 * Mục menu kiểu "link đơn" tới trang gắn template <slug>.php: trống nếu người dùng không có quyền `read_<slug>s`/`edit_<slug>s`
 	 * hoặc chưa có trang nào dùng template. Dùng chung cho MÁY/HẠNG MỤC (card_group_menu) và các menu kiểu page trong Type_Catalog::MENUS.
 	 */
-	private function page_menu_html($slug, $cap_base = null) {
-		if ( $cap_base === null ) {
-			$cap_base = $slug;
-		}
-		if( !(current_user_can('read_'.$cap_base.'s') || current_user_can('edit_'.$cap_base.'s')) ) {
+	private function page_menu_html($slug) {
+		if( !(current_user_can('read_'.$slug.'s') || current_user_can('edit_'.$slug.'s')) ) {
 			return '';
 		}
 		$page = Common::get_custom_page($slug.'.php');
@@ -165,9 +162,8 @@ class Header {
 	 * Chuỗi HTML giữ nguyên từng ký tự so với các hàm cũ (CSS/JS header bám vào class và data-*).
 	 */
 	private function menu_html( $slug, $def ) {
-		$cap_base = isset( $def['cap_base'] ) ? $def['cap_base'] : $slug;
 		if ( empty( $def['ctx'] ) ) {
-			return $this->page_menu_html( $slug, $cap_base );
+			return $this->page_menu_html( $slug );
 		}
 
 		$taxonomy = $def['ctx'];
@@ -183,13 +179,12 @@ class Header {
 			return '';
 		}
 		$page = Common::get_custom_page( $slug . '.php' );
-		if ( ! ( $page && ( current_user_can( 'read_' . $cap_base . 's' ) || current_user_can( 'edit_' . $cap_base . 's' ) ) ) ) {
+		if ( ! ( $page && ( current_user_can( 'read_' . $slug . 's' ) || current_user_can( 'edit_' . $slug . 's' ) ) ) ) {
 			return '';
 		}
 
 		$sortable     = ! empty( $context['sortable'] );
 		$current      = isset( $GLOBALS[ $context['global'] ] ) ? $GLOBALS[ $context['global'] ] : null;
-		$toggle_align = isset( $def['toggle_align'] ) ? $def['toggle_align'] : 'center';
 		$page_url     = get_permalink( $page );
 		$this_template = is_page_template( $slug . '.php' ) ? true : false;
 
@@ -199,7 +194,7 @@ class Header {
 		}
 		$menu_html .= '">';
 		$menu_html .= '<a href="#">' . esc_html( $page->post_title ) . '</a>';
-		$menu_html .= '<a href="javascript:void(0)" class="toggle-sub-menu d-flex align-items-' . esc_attr( $toggle_align ) . '"></a>';
+		$menu_html .= '<a href="javascript:void(0)" class="toggle-sub-menu d-flex align-items-center"></a>';
 		$menu_html .= '<ul class="sub-menu' . ( $sortable ? ' sub-' . esc_attr( $taxonomy ) . '-menu' : '' ) . '">';
 		foreach ( $terms as $value ) {
 			$menu_html .= $sortable ? '<li class="menu-item d-flex justify-content-between' : '<li class="menu-item';
@@ -242,7 +237,7 @@ class Header {
 			$menu_name = $slug . '_menu';
 			if ( isset( Type_Catalog::MENUS[ $slug ] ) ) {
 				$menu_html .= $this->menu_html( $slug, Type_Catalog::MENUS[ $slug ] );
-			} elseif ( method_exists( $this, $menu_name ) ) {
+			} elseif ( $menu_name !== 'card_group_menu' && method_exists( $this, $menu_name ) ) { // card_group_menu() cần đối số, không phải mục menu
 				$menu_html .= $this->$menu_name();
 			} elseif ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 				error_log( 'Header: không có dòng bảng Type_Catalog::MENUS hay hàm ' . $menu_name . '() cho mục menu "' . $value . '" trong ' . $option ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions

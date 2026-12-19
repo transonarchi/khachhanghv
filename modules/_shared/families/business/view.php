@@ -162,7 +162,7 @@ if($plan_cats) {
 
 											<button class="btn-shadow <?php echo $this->slug; ?>-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-<?php echo $this->slug; ?>="<?=$plan_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $plan_id )); ?>" data-bs-toggle="tooltip" data-bs-custom-class="violet-tooltip" title="<?php echo ($plan_hide=='no')?'Ẩn':'Hiện'; ?>"></button>
 
-											<a href="<?php echo get_edit_post_link( $plan_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
+											<a href="<?php echo esc_url( get_edit_post_link( $plan_id ) ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 
 											<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?php echo $this->slug; ?>s" data-<?php echo $this->slug; ?>="<?=$plan_id?>" data-<?php echo $this->slug; ?>s-title="<?php echo esc_attr(get_the_title( $plan_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											

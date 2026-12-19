@@ -608,6 +608,10 @@ JS;
 			ob_start();
 			foreach ($item_data['images'] as $index => $attachment_id) {
 				$full_src = wp_get_attachment_image_src( $attachment_id, 'full' );
+
+				if(empty($full_src)) {
+					continue; // ảnh mất tệp (không lấy được kích thước)
+				}
 				?>
 				<a class="<?php echo ($index>0)?'d-none':'d-block w-100 h-100'; ?>" href="<?php echo esc_url($full_src[0]); ?>" data-pswp-width="<?=absint($full_src[1])?>" data-pswp-height="<?=absint($full_src[2])?>">
 					<?php if($index==0) echo wp_get_attachment_image( $attachment_id, 'large', false, ['class'=>'object-fit-cover w-100 h-100'] ); ?>

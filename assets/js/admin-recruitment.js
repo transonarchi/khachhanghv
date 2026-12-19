@@ -21,7 +21,7 @@ window.addEventListener('DOMContentLoaded', function(){
 				type: 'post',
 				dataType: 'json',
 				async: false,
-				data: {action:'check_recruitment_exists', phone_number:phone_number, id:id},
+				data: {action:'check_recruitment_exists', phone_number:phone_number, id:id, nonce:(window.hvRecruitment ? hvRecruitment.nonce : '')},
 				beforeSend: function(xhr) {
 					phone_number_el.prop('disabled', true);
 				},
@@ -33,6 +33,11 @@ window.addEventListener('DOMContentLoaded', function(){
 						msgrecruitment_note_el.html('');
 						not_exists = true;
 					}
+				},
+				error: function() {
+					// Nonce hết hạn (403) hoặc lỗi mạng: không chặn lưu, máy chủ vẫn chuyển nháp nếu trùng.
+					msgrecruitment_note_el.html('Không kiểm tra được trùng số điện thoại (có thể phiên đã hết hạn, hãy tải lại trang).');
+					not_exists = true;
 				},
 				complete: function() {
 					phone_number_el.prop('disabled', false);

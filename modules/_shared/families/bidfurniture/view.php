@@ -223,7 +223,7 @@ if($bidfurniture_cats && $current_client) {
 
 												<button class="<?php echo $this->slug; ?>-hide btn btn-sm btn-danger text-yellow ms-1" type="button" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$bidfurniture_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>" title="Ẩn/Hiện"></button>
 
-												<a href="<?php echo get_edit_post_link( $bidfurniture_id ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
+												<a href="<?php echo esc_url( get_edit_post_link( $bidfurniture_id ) ); ?>" class="btn btn-sm btn-primary btn-shadow fw-bold ms-1" target="blank" title="Sửa chi tiết"><span class="dashicons dashicons-edit-page"></span></a>
 												
 												<button type="button" class="btn btn-sm btn-danger btn-shadow text-yellow fw-bold ms-1" data-bs-toggle="modal" data-bs-target="#edit-<?php echo $this->slug; ?>" data-client="<?=$current_client->term_id?>" data-<?php echo $this->slug; ?>="<?=$bidfurniture_id?>" data-<?php echo $this->slug; ?>-title="<?php echo esc_attr(get_the_title( $bidfurniture_id )); ?>"><span class="dashicons dashicons-edit" title="Sửa nhanh"></span></button>
 											</div>
