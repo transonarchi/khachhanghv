@@ -41,10 +41,13 @@ Module giống hệt một module cũ mà chưa có family thì báo Kiến trú
       Nếu `kind` là `named` hoặc `phone`: tạo thêm `assets/js/manage-abc_cat.js` (chép từ mẫu), vì `Admin_Taxonomies` tự nạp file này (thiếu là 404 như lỗi A1).
 - [ ] **7. `framework-customizations/theme/options/posts/abc.php`** (mới): option Unyson, box khóa `abc`, mọi khóa `abc_*`.
       Chú ý không chép nhầm tiền tố của module mẫu (từng phải sửa bằng migration v1).
-- [ ] **8. `inc/class-header.php`**: hàm `private function abc_menu()`:
-      Card_Module → menu 1 cấp như `collection_menu()`; family dconstruction → menu con theo chủ đầu tư như `fullarchitecture_menu()`.
-      Kiểm tra quyền `read_abcs || edit_abcs`, escape `esc_html`/`esc_url`/`absint`.
-- [ ] **9. `framework-customizations/theme/options/menu-settings.php`**: thêm `'abc' => 'ABC',` vào mảng `$menus` (cạnh module cùng nhóm).
+- [ ] **8. `inc/class-type-catalog.php`**: thêm 1 dòng vào `MENUS` (cạnh module cùng nhóm; thứ tự trong bảng = thứ tự lựa chọn ở Sắp xếp menu):
+      menu 1 link như `collection`: `'abc' => [ 'label' => 'ABC' ],`;
+      family dconstruction (menu con theo chủ đầu tư, có nút đẩy term): `'abc' => [ 'label' => 'ABC', 'ctx' => 'passwords' ],`;
+      module theo ngữ cảnh khác thì `ctx` là taxonomy ngữ cảnh có sẵn trong `CONTEXTS` (vd `'ctx' => 'version'`). Ngữ cảnh mới (hiếm) thì thêm 1 dòng `CONTEXTS`
+      (`global`, `param`) và cả biến toàn cục + tham số URL trong `Setup::wp_loaded()` (chưa dùng chung bảng).
+      Quyền xem menu mặc định `read_abcs || edit_abcs` (khóa `cap_base` chỉ dùng khi phải kiểm quyền module khác). Không còn viết hàm `abc_menu()` trong `Header`.
+- [ ] **9.** (đã bỏ) `framework-customizations/theme/options/menu-settings.php` không còn phải sửa: danh sách lựa chọn tự lấy nhãn từ `Type_Catalog::MENUS`.
 - [ ] **10. `modules/abc/module.php`** (mới):
       ```php
       <?php

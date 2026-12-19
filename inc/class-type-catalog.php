@@ -1,9 +1,9 @@
 <?php
 /**
  * Bảng khai báo loại nội dung của theme: mỗi taxonomy/post type/menu một dòng.
- * Hiện có phần TAXONOMIES (màn hình admin của taxonomy, do Admin_Taxonomies đọc) và POST_TYPES (màn hình admin của post type:
- * meta box, cột, CSS, lọc theo nhóm, sắp xếp, ô "Tiêu đề ảnh thumbnail"; do Admin_Post_Types đọc).
- * Các phần MENUS, CONTEXTS sẽ thêm ở các PR sau (Đợt 4).
+ * Có 4 phần: TAXONOMIES (màn hình admin của taxonomy, do Admin_Taxonomies đọc), POST_TYPES (màn hình admin của post type:
+ * meta box, cột, CSS, lọc theo nhóm, sắp xếp, ô "Tiêu đề ảnh thumbnail"; do Admin_Post_Types đọc), CONTEXTS và MENUS
+ * (menu header + danh sách chọn ở Theme Settings > Sắp xếp menu; do Header::menu_html() và menu-settings.php đọc).
  * Không phụ thuộc Unyson, nạp trước inc/admin/class-admin.php.
  */
 namespace HomeViet;
@@ -211,5 +211,119 @@ final class Type_Catalog {
 		'furniture'        => [ 'css' => true, 'no_parent_box' => true, 'columns' => 'note' ],
 		'mexterior'        => [ 'columns' => 'dates', 'extra' => 'duplicate_web_fb' ],
 		'mconstruction'    => [ 'columns' => 'dates', 'extra' => 'duplicate_web_fb' ],
+	];
+
+	/**
+	 * Ngữ cảnh của menu header (taxonomy => cấu hình), ĐÚNG thứ tự Header::init_manage_terms() nạp danh sách term.
+	 *   global    biến toàn cục giữ term đang chọn (Setup::wp_loaded() gán từ tham số URL).
+	 *   param     tham số URL của trang (`?<param>=<term_id>`), khớp Setup::wp_loaded().
+	 *   sortable  true: menu con có nút đẩy term lên/xuống đầu (REST theme-api/v1/term/sort, chỉ Chủ đầu tư `passwords`).
+	 * Setup::wp_loaded() vẫn khai báo riêng 17 biến toàn cục này (chưa dùng chung bảng): sửa ở đâu thì sửa cả 2 chỗ.
+	 */
+	const CONTEXTS = [
+		'passwords'             => [ 'global' => 'current_client',         'param' => 'client', 'sortable' => true ],
+		'employee'              => [ 'global' => 'current_employee',       'param' => 'em' ],
+		'investor'              => [ 'global' => 'current_investor',       'param' => 'inv' ],
+		'version'               => [ 'global' => 'current_version',        'param' => 'ver' ],
+		'construct'             => [ 'global' => 'current_construct',      'param' => 'con' ],
+		'customer'              => [ 'global' => 'current_customer',       'param' => 'cus' ],
+		'cstyle'                => [ 'global' => 'current_cstyle',         'param' => 'cst' ],
+		'istyle'                => [ 'global' => 'current_istyle',         'param' => 'ist' ],
+		'estyle'                => [ 'global' => 'current_estyle',         'param' => 'est' ],
+		'ppcustomer'            => [ 'global' => 'current_ppcustomer',     'param' => 'ppc' ],
+		'architecture_project'  => [ 'global' => 'current_aproject',       'param' => 'apj' ],
+		'interior_project'      => [ 'global' => 'current_iproject',       'param' => 'ipj' ],
+		'avproject'             => [ 'global' => 'current_avproject',      'param' => 'avpj' ],
+		'company'               => [ 'global' => 'current_company',        'param' => 'com' ],
+		'abi_type'              => [ 'global' => 'current_abi_type',       'param' => 'abit' ],
+		'ocontractor'           => [ 'global' => 'current_ocontractor',    'param' => 'oct' ],
+		'hotel_project'         => [ 'global' => 'current_hotel_project',  'param' => 'hotel_project' ],
+	];
+
+	/**
+	 * Menu header (slug module => cấu hình), ĐÚNG thứ tự các lựa chọn trong Theme Settings > Sắp xếp menu (menu-settings.php lấy nhãn từ đây).
+	 * Slug = post type = page template `<slug>.php`; quyền xem menu: `read_<slug>s` hoặc `edit_<slug>s`.
+	 *   label         nhãn in hoa trong danh sách chọn "Sắp xếp menu"; chữ hiện trên menu là tiêu đề của trang gắn template.
+	 *   ctx           taxonomy ngữ cảnh (khóa của CONTEXTS): có thì menu có menu con theo term (ẩn khi chưa có term nào);
+	 *                 ngữ cảnh `sortable` (passwords) thì menu con kèm nút đẩy lên/xuống; không có `ctx` thì chỉ 1 link tới trang.
+	 *   cap_base      quyền kiểm theo module khác (mặc định = slug). Hiện tại: `contact` kiểm quyền `concept` (khác thường, giữ nguyên).
+	 *   toggle_align  `center` (mặc định) hoặc `stretch`: class căn nút mở menu con (`align-items-<...>`). Hiện tại: `cpricing` dùng `stretch`.
+	 * Thêm module mới: thêm 1 dòng ở đây (cạnh module cùng nhóm); không cần viết hàm menu trong Header hay sửa menu-settings.php.
+	 * Bảng này do hvtools/dot4/gen-menu-table.py sinh từ 73 hàm <slug>_menu() cũ (đã so token từng hàm), không gõ tay.
+	 */
+	const MENUS = [
+		'knowledge'        => [ 'label' => 'KIẾN THỨC NGHỀ' ],
+		'hotel'            => [ 'label' => 'KHÁCH SẠN', 'ctx' => 'hotel_project' ],
+		'econstruction'    => [ 'label' => 'BOQ XÂY DỰNG', 'ctx' => 'passwords' ],
+		'bidconstruction'  => [ 'label' => 'MỞ THẦU XD', 'ctx' => 'passwords' ],
+		'advisory'         => [ 'label' => 'QLDA', 'ctx' => 'avproject' ],
+		'supervision'      => [ 'label' => 'GIÁM SÁT' ],
+		'cprogress'        => [ 'label' => 'TIẾN ĐỘ THI CÔNG', 'ctx' => 'passwords' ],
+		'cprovince'        => [ 'label' => 'BOQ THẦU', 'ctx' => 'passwords' ],
+		'cpricing'         => [ 'label' => 'NHÀ THẦU', 'ctx' => 'passwords', 'toggle_align' => 'stretch' ],
+		'bidopening'       => [ 'label' => 'ĐÃ KẾT NỐI' ],
+		'transandn'        => [ 'label' => 'HỒ SƠ NỘI THẤT', 'ctx' => 'passwords' ],
+		'dientuong'        => [ 'label' => 'DIỆN TƯỜNG + ĐỒ', 'ctx' => 'passwords' ],
+		'efurniture'       => [ 'label' => 'BOQ ĐỒ GỖ', 'ctx' => 'passwords' ],
+		'bidfurniture'     => [ 'label' => 'MỞ THẦU ĐỒ GỖ', 'ctx' => 'passwords' ],
+		'pprogress'        => [ 'label' => 'THI CÔNG ĐỒ GỖ', 'ctx' => 'ppcustomer' ],
+		'xuonggo'          => [ 'label' => 'XƯỞNG GỖ', 'ctx' => 'ppcustomer' ],
+		'document'         => [ 'label' => 'THIẾT KẾ', 'ctx' => 'passwords' ],
+		'collaboration'    => [ 'label' => 'CỘNG TÁC', 'ctx' => 'passwords' ],
+		'dprogress'        => [ 'label' => 'TIẾN ĐỘ THIẾT KẾ', 'ctx' => 'passwords' ],
+		'design'           => [ 'label' => 'QUY CÁCH HỒ SƠ' ],
+		'expert'           => [ 'label' => 'CHUYÊN GIA' ],
+		'dconstruction'    => [ 'label' => 'KỸ THUẬT', 'ctx' => 'passwords' ],
+		'structure'        => [ 'label' => 'KẾT CẤU', 'ctx' => 'passwords' ],
+		'isoarchitecture'  => [ 'label' => 'ISO KIẾN TRÚC', 'ctx' => 'passwords' ],
+		'isointerior'      => [ 'label' => 'ISO NỘI THẤT', 'ctx' => 'passwords' ],
+		'hsxp'             => [ 'label' => 'HSXP', 'ctx' => 'passwords' ],
+		'fullarchitecture' => [ 'label' => 'KIẾN TRÚC FULL', 'ctx' => 'passwords' ],
+		'mande'            => [ 'label' => 'ME', 'ctx' => 'passwords' ],
+		'contract'         => [ 'label' => 'HỢP ĐỒNG', 'ctx' => 'passwords' ],
+		'gzalo'            => [ 'label' => 'VĂN PHÒNG' ],
+		'work'             => [ 'label' => 'NHÂN SỰ', 'ctx' => 'employee' ],
+		'group'            => [ 'label' => 'NHÓM' ],
+		'recruitment'      => [ 'label' => 'TUYỂN DỤNG' ],
+		'video'            => [ 'label' => 'DỰNG VIDEO' ],
+		'zalo'             => [ 'label' => 'ZALO' ],
+		'facebook'         => [ 'label' => 'FACEBOOK' ],
+		'tiktok'           => [ 'label' => 'TIKTOK' ],
+		'posting'          => [ 'label' => 'ĐĂNG BÀI' ],
+		'google'           => [ 'label' => 'GOOGLE' ],
+		'website'          => [ 'label' => 'WEBSITE' ],
+		'notion'           => [ 'label' => 'DỰ ÁN' ],
+		'ts24k'            => [ 'label' => 'ĐỒ RỜI' ],
+		'data'             => [ 'label' => 'DỮ LIỆU' ],
+		'task'             => [ 'label' => 'CÔNG VIỆC', 'ctx' => 'passwords' ],
+		'media'            => [ 'label' => 'ẢNH NỘI THẤT' ],
+		'mexterior'        => [ 'label' => 'ẢNH KIẾN TRÚC' ],
+		'mconstruction'    => [ 'label' => 'ẢNH THI CÔNG' ],
+		'idea'             => [ 'label' => 'CONCEPT' ],
+		'collection'       => [ 'label' => 'BỘ SƯU TẬP' ],
+		'advert'           => [ 'label' => 'KINH DOANH', 'ctx' => 'version' ],
+		'billboard'        => [ 'label' => 'BIỂN BẢNG', 'ctx' => 'construct' ],
+		'event'            => [ 'label' => 'SỰ KIỆN', 'ctx' => 'customer' ],
+		'investment'       => [ 'label' => 'ĐẦU TƯ', 'ctx' => 'investor' ],
+		'contact'          => [ 'label' => 'DANH BẠ', 'cap_base' => 'concept' ],
+		'cservice'         => [ 'label' => 'CSKH' ],
+		'concept'          => [ 'label' => 'Ý TƯỞNG', 'ctx' => 'cstyle' ],
+		'ispec'            => [ 'label' => 'SPEC NỘI THẤT', 'ctx' => 'istyle' ],
+		'espec'            => [ 'label' => 'SPEC NGOẠI THẤT', 'ctx' => 'estyle' ],
+		'branding'         => [ 'label' => 'BỘ THƯƠNG HIỆU' ],
+		'connection'       => [ 'label' => 'KHÁCH KẾT NỐI', 'ctx' => 'ocontractor' ],
+		'branch'           => [ 'label' => 'CỘNG SỰ', 'ctx' => 'company' ],
+		'business'         => [ 'label' => 'HỢP TÁC KINH DOANH' ],
+		'abi'              => [ 'label' => 'QUY CÁCH', 'ctx' => 'abi_type' ],
+		'regulation'       => [ 'label' => 'NỘI QUY' ],
+		'cuong'            => [ 'label' => 'CƯỜNG' ],
+		'ngoc'             => [ 'label' => 'NGỌC' ],
+		'filming'          => [ 'label' => 'TÀI LIỆU' ],
+		'exterior'         => [ 'label' => 'KIẾN TRÚC' ],
+		'furniture'        => [ 'label' => 'NỘI THẤT' ],
+		'taxation'         => [ 'label' => 'THUẾ' ],
+		'architecture'     => [ 'label' => 'HSKT', 'ctx' => 'architecture_project' ],
+		'interior'         => [ 'label' => 'HSNT', 'ctx' => 'interior_project' ],
+		'plan'             => [ 'label' => 'KẾ HOẠCH' ],
 	];
 }

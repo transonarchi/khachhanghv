@@ -19,9 +19,9 @@ description: Quy ước module của theme WordPress khachhanghv (cấu trúc, k
 | `modules/_shared/css`, `modules/_shared/js` | CSS/JS mẫu, chuỗi `__SLUG__` được thay bằng slug |
 | `inc/modules/class-custom-links.php`, `class-applied-contents.php` | Link tùy ý và nút "1".."5" gắn bằng hook cho mọi module, module mới tự có |
 | `inc/class-custom-types.php` | Đăng ký mọi post type + taxonomy |
-| `inc/class-header.php` | Menu header, mỗi mục là hàm `<slug>_menu()` |
+| `inc/class-header.php` | Menu header: `Header::menu_html()` dựng mọi mục từ bảng `Type_Catalog::MENUS` + `CONTEXTS` (không còn hàm `<slug>_menu()`) |
 | `inc/admin/` | Post type dùng lớp chung `Admin_Post_Types` (bảng `Type_Catalog::POST_TYPES`), taxonomy dùng `Admin_Taxonomies`; file riêng chỉ cho code riêng (khóa `extra`) |
-| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES` (mỗi taxonomy 1 dòng: kind, nhãn cột, CSS) cho admin taxonomy; `POST_TYPES` (mỗi post type 1 dòng: CSS, meta box gỡ, cột, lọc nhóm, sắp xếp, code riêng `extra`; do `Admin_Post_Types` lo, kể cả ô "Tiêu đề ảnh thumbnail") |
+| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES` (mỗi taxonomy 1 dòng: kind, nhãn cột, CSS) cho admin taxonomy; `POST_TYPES` (mỗi post type 1 dòng: CSS, meta box gỡ, cột, lọc nhóm, sắp xếp, code riêng `extra`; do `Admin_Post_Types` lo, kể cả ô "Tiêu đề ảnh thumbnail"); `MENUS` (mỗi mục menu header 1 dòng: nhãn, ngữ cảnh `ctx`, `cap_base`, `toggle_align`; thứ tự = thứ tự Sắp xếp menu) và `CONTEXTS` (17 taxonomy ngữ cảnh: biến toàn cục, tham số URL) |
 | `framework-customizations/theme/options/` | Option Unyson: `posts/<slug>.php`, `menu-settings.php` |
 | `inc/class-machines.php` + `modules/may/` | MÁY 01..18 sinh bằng vòng lặp, thêm máy = tăng `Machines::COUNT` |
 | `inc/class-migrations.php` | Migration một lần, option `hv_db_version` |
@@ -49,7 +49,7 @@ Với slug `abc` (chữ thường, không dấu, không gạch; kiểm tra chưa
 | Quyền | `read_abcs`, `edit_abcs` (cấp qua giao diện phân quyền, role `manager`) |
 | Option admin | khóa `abc_*` trong `framework-customizations/theme/options/posts/abc.php` (box khóa `abc`, tiêu đề "Thông mặc định") |
 | Page template | `abc.php` (ảo, tên hiển thị = `title` trong `module.php`) |
-| Menu header | hàm `abc_menu()` trong `Header`, mục `'abc' => 'TÊN IN HOA'` trong `menu-settings.php` |
+| Menu header | 1 dòng `'abc' => [ 'label' => 'TÊN IN HOA' ]` trong `Type_Catalog::MENUS` (menu-settings.php tự lấy nhãn từ đó; không còn hàm `abc_menu()`) |
 | Admin | post type `abc` khai báo 1 dòng trong `Type_Catalog::POST_TYPES`, taxonomy `abc_cat` 1 dòng trong `Type_Catalog::TAXONOMIES` (không còn `class-admin-abc.php`); chỉ code riêng thật mới có file `inc/admin/class-admin-<tên>.php` |
 | CSS admin | `assets/css/admin-abc.css` (khi dòng bảng có `'css' => true`), `assets/css/manage-abc_cat.css` |
 | REST | `theme-api/v1/abc/*`, khai báo bằng `$this->route()` |
