@@ -27,7 +27,8 @@ Module giống hệt một module cũ mà chưa có family thì báo Kiến trú
       Và `register_taxonomy('abc_cat', 'abc', ...)` với `capabilities` `manage_terms/edit_terms/delete_terms/assign_terms` = `edit_abcs`,
       `public => false`, `show_admin_column => true`, `rewrite => false`.
 - [ ] **2. `inc/admin/class-admin-abc.php`** (mới): lớp `Admin_Abc` chép từ module mẫu, đổi slug.
-      Thêm nonce cho ô `thumbnail_title` (mẫu cũ thiếu).
+      Ô `thumbnail_title` (in + lưu, có nonce) KHÔNG viết trong lớp này nữa: thêm slug vào `Type_Catalog::POST_TYPES`
+      (`Admin_Post_Types` lo; nonce `<slug>_thumbnail_title_nonce`). Không chép `thumbnail_title_field`/`save_<slug>_15` từ mẫu cũ.
 - [ ] **3. `inc/class-type-catalog.php`**: thêm 1 dòng vào `TAXONOMIES` cho `abc_cat` (cạnh module mẫu), cùng `kind` với nhóm của module mẫu
       (`count` cho Card_Module/family dconstruction; `named` + `name` cho module View có nhóm). Không còn file `class-admin-abc_cat.php`;
       cột, slug tự động và CSS `manage-abc_cat.css` do `Admin_Taxonomies` lo.

@@ -21,7 +21,7 @@ description: Quy ước module của theme WordPress khachhanghv (cấu trúc, k
 | `inc/class-custom-types.php` | Đăng ký mọi post type + taxonomy |
 | `inc/class-header.php` | Menu header, mỗi mục là hàm `<slug>_menu()` |
 | `inc/admin/` | Màn hình admin từng post type; taxonomy dùng lớp chung `Admin_Taxonomies` |
-| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES` (mỗi taxonomy 1 dòng: kind, nhãn cột, CSS) cho admin taxonomy |
+| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES` (mỗi taxonomy 1 dòng: kind, nhãn cột, CSS) cho admin taxonomy; `POST_TYPES` (danh sách post type có ô "Tiêu đề ảnh thumbnail", do `Admin_Post_Types` lo) |
 | `framework-customizations/theme/options/` | Option Unyson: `posts/<slug>.php`, `menu-settings.php` |
 | `inc/class-machines.php` + `modules/may/` | MÁY 01..18 sinh bằng vòng lặp, thêm máy = tăng `Machines::COUNT` |
 | `inc/class-migrations.php` | Migration một lần, option `hv_db_version` |
@@ -61,8 +61,8 @@ Muốn đổi tên hiển thị thì chỉ đổi nhãn (xem changelog 4.8.0: Qu
 ## 4. Bảo mật WordPress (bắt buộc với code mới)
 - REST: luôn qua `$this->route()` (mặc định `permission_callback` = `Module::check_permission()`: `manage_options` hoặc `cap_edit`).
   Tham số dùng `arg_id()`/`arg_ids()` hoặc có `validate_callback` + `sanitize_callback`.
-- Lưu từ form admin: nonce + `current_user_can('edit_<slug>', $post_id)`. Mẫu cũ `thumbnail_title` trong `class-admin-<slug>.php`
-  chưa có nonce: code mới thêm nonce, không chép nguyên.
+- Lưu từ form admin: nonce + `current_user_can('edit_<slug>', $post_id)`. Ô `thumbnail_title` do `Admin_Post_Types` lo
+  (nonce `<slug>_thumbnail_title_nonce`, action `<slug>_thumbnail_title`, hoặc nonce lõi `update-post_<ID>` cho tab cũ); post type mới chỉ cần thêm slug vào `Type_Catalog::POST_TYPES`.
 - Xuất: `esc_html`, `esc_attr`, `esc_url`, `absint`; HTML soạn thảo lọc `wp_kses_post`. SQL: `$wpdb->prepare`.
 - File PHP mới bắt đầu bằng `if ( ! defined( 'ABSPATH' ) ) { exit; }` (option Unyson: `if ( ! defined( 'FW' ) ) { die( 'Forbidden' ); }`).
 - Không commit `vendor/`, `private/`, khóa service account.

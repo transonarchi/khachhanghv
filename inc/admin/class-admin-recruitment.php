@@ -17,8 +17,6 @@ class Admin_Recruitments {
 			add_action( 'manage_recruitment_posts_custom_column', [ $this, 'custom_columns_value' ], 2, 2 );
 			add_filter( 'manage_recruitment_posts_columns', [ $this, 'add_custom_columns_header' ] );
 
-			add_action( 'edit_form_before_permalink', [$this, 'thumbnail_title_field'] );
-
 			if(unyson_exists()) {
 				add_action( 'fw_save_post_options', [$this, 'save_recruitment_15'], 15, 2 );
 			} else {
@@ -80,10 +78,6 @@ class Admin_Recruitments {
 			return;
 		}
 
-		if(isset($_POST['thumbnail_title'])) {
-			$thumbnail_title = sanitize_textarea_field($_POST['thumbnail_title']);
-			update_post_meta( $post_id, '_thumbnail_title', $thumbnail_title );
-		}
 
 		if(isset($_POST['fw_options']['recruitment_note'])) {
 			global $wpdb;
@@ -102,14 +96,6 @@ class Admin_Recruitments {
 
 	}
 
-	public function thumbnail_title_field($post) {
-		if($post->post_type=='recruitment') {
-			$thumbnail_title = get_post_meta( $post->ID, '_thumbnail_title', true );
-			?>
-			<p><strong>TIÊU ĐỀ ẢNH THUMBNAIL</strong><textarea name="thumbnail_title" rows="3" class="large-text code" style="width: 100%;"><?=esc_attr($thumbnail_title)?></textarea><br><i>Sẽ hiển thị thay thế khi không có ảnh thumbnail</i></p>
-			<?php
-		}
-	}
 
 	public function custom_columns_value($column, $post_id) {
 		switch ($column) {

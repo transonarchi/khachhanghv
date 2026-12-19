@@ -19,8 +19,8 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 | `inc/class-custom-types.php` | Đăng ký ~64 CPT + taxonomy (mỗi CPT có `capability_type` riêng, `map_meta_cap => true`) |
 | `inc/class-header.php` | Menu quản lý ở header, dựng theo option `menu_top/middle/bottom` |
 | `inc/class-api.php` | REST `theme-api/v1/*` dùng chung: phân quyền user, Google Drive, đếm media |
-| `inc/admin/` | Màn hình admin cho từng CPT; taxonomy dùng lớp chung `Admin_Taxonomies` (`class-admin-taxonomies.php`), riêng `passwords`, `province`, `hotel_project` có file riêng |
-| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES`: 88 taxonomy admin, mỗi dòng gồm `kind` (`count`/`named`/`plain`/`phone`), nhãn cột, CSS; thêm taxonomy mới = thêm 1 dòng |
+| `inc/admin/` | Màn hình admin cho từng CPT; taxonomy dùng lớp chung `Admin_Taxonomies` (`class-admin-taxonomies.php`); ô "Tiêu đề ảnh thumbnail" của mọi post type dùng lớp chung `Admin_Post_Types` (`class-admin-post-types.php`, có nonce); riêng `passwords`, `province`, `hotel_project` có file riêng |
+| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES`: 88 taxonomy admin, mỗi dòng gồm `kind` (`count`/`named`/`plain`/`phone`), nhãn cột, CSS; thêm taxonomy mới = thêm 1 dòng. `Type_Catalog::POST_TYPES`: 73 post type có ô "Tiêu đề ảnh thumbnail"; thêm post type mới = thêm 1 slug |
 | `modules/` | Mỗi chức năng nghiệp vụ 1 thư mục (xem *Kiến trúc module*); REST riêng `theme-api/v1/<slug>/*` |
 | `framework-customizations/extensions/shortcodes/shortcodes/` | Chỉ còn shortcode bố cục của page builder (section, column, text-block...) |
 | `libs/` | Thư viện front-end (Bootstrap 5, Select2, PhotoSwipe, Isotope, Owl, mark.js) |
@@ -192,6 +192,19 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.25.0 – Sửa lỗi bảo mật: ô "Tiêu đề ảnh thumbnail" thêm nonce, gom về 1 chỗ (Đợt 4, PR 2, B4)
+- Lỗi: 72/73 lớp admin post type lưu `_thumbnail_title` không kiểm nonce (chỉ `xuonggo` có). Nay mọi post type trong `Type_Catalog::POST_TYPES` (73 slug) dùng chung
+  `inc/admin/class-admin-post-types.php` (`Admin_Post_Types`): ô in thêm trường nonce `<slug>_thumbnail_title_nonce` (action `<slug>_thumbnail_title`, `wp_nonce_field(..., false)`: không in thêm `_wp_http_referer`).
+- Lưu khi đúng post type, không phải autosave/revision, `current_user_can('edit_<slug>', $post_id)`, có `thumbnail_title` trong request và nonce hợp lệ: nonce riêng đúng; hoặc request
+  không có trường nonce riêng (tab sửa bài mở từ trước khi cập nhật theme) nhưng có nonce lõi `_wpnonce` = `update-post_<ID>`. Có trường nonce riêng mà sai thì không dùng nonce lõi thay thế.
+  Không hợp lệ thì chỉ bỏ qua ô thumbnail, phần còn lại của bài và option Unyson vẫn lưu. Hook: `fw_save_post_options` ưu tiên 15 như cũ; khi không có Unyson dùng `save_post` chung (cũ là `save_post_<slug>`, có kiểm post type nên tương đương). Bốn lớp media/mexterior/mconstruction/recruitment còn hàm lưu riêng (`_domain_web`, `_fb_page_url`...) chưa có nonce: để sửa sau (B4b).
+- Giá trị lưu: `wp_slash( sanitize_textarea_field( wp_unslash( $_POST['thumbnail_title'] ) ) )`, cho cùng kết quả như 72 lớp cũ (kể cả `\`). Ô vẫn in bằng `esc_attr`.
+  Giữ nguyên lỗi vụn của `xuonggo` (in bằng `esc_textarea`, unslash 2 lần khi lưu), xử lý ở PR riêng.
+- Xóa `thumbnail_title_field`, `save_<slug>_15` và 2 hook lưu khỏi 73 file `class-admin-<slug>.php` (chỉ xóa). `media`, `mexterior`, `mconstruction`, `recruitment` giữ phần lưu riêng
+  (chống trùng web/Facebook, trùng số điện thoại), chỉ bỏ khối thumbnail. `class-admin.php` nạp `class-admin-post-types.php` ngay sau `class-admin-taxonomies.php`, trước các lớp post type như thứ tự cũ.
+- Cập nhật skill `tao-module-moi`, `quy-uoc-module-khachhanghv`, agent `reviewer`: post type mới chỉ thêm slug vào `Type_Catalog::POST_TYPES`.
+- Code: `inc/admin/class-admin-post-types.php`, `inc/class-type-catalog.php`, `inc/admin/class-admin.php`, `inc/admin/class-admin-<slug>.php`.
 
 ### 4.24.0 – Gom admin taxonomy thành 1 lớp + bảng khai báo (Đợt 4, PR 1)
 - Thêm `inc/class-type-catalog.php` (`Type_Catalog::TAXONOMIES`, 88 dòng) và `inc/admin/class-admin-taxonomies.php` (`Admin_Taxonomies`):
