@@ -1,6 +1,14 @@
 <?php
 namespace HomeViet;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Phần riêng của post type "recruitment" (Tuyển dụng): chống trùng số điện thoại khi lưu, AJAX `check_recruitment_exists`
+ * và JS admin. Meta box, cột, CSS và phần chung nằm ở Admin_Post_Types (khóa `extra` = `recruitment` trong Type_Catalog::POST_TYPES).
+ */
 class Admin_Recruitments {
 
 	private static $instance = null;
@@ -9,13 +17,6 @@ class Admin_Recruitments {
 
 		if(is_admin()) {
 			add_action( 'admin_enqueue_scripts', [$this, 'enqueue_scripts'] );
-
-			add_action( 'add_meta_boxes', [$this, 'switch_boxes'] );
-			
-			add_filter( 'disable_months_dropdown', [$this, 'disable_months_dropdown'], 10, 2 );
-
-			add_action( 'manage_recruitment_posts_custom_column', [ $this, 'custom_columns_value' ], 2, 2 );
-			add_filter( 'manage_recruitment_posts_columns', [ $this, 'add_custom_columns_header' ] );
 
 			if(unyson_exists()) {
 				add_action( 'fw_save_post_options', [$this, 'save_recruitment_15'], 15, 2 );
@@ -97,50 +98,9 @@ class Admin_Recruitments {
 	}
 
 
-	public function custom_columns_value($column, $post_id) {
-		switch ($column) {
-			case 'phone_number':
-				echo esc_html(fw_get_db_post_option($post_id, 'recruitment_note'));
-				break;
-			
-		}
-	}
-
-	public function add_custom_columns_header($columns) {
-		
-		$columns['phone_number'] = 'Số điện thoại';
-		
-		return $columns;
-	}
-
-	public function disable_months_dropdown($disabled, $post_type) {
-		if($post_type=='recruitment') {
-			$disabled = true;
-		}
-		return $disabled;
-	}
-
-
-	public function switch_boxes() {
-
-		remove_meta_box(
-			'slugdiv',
-			'recruitment',
-			'normal'
-		);
-
-		remove_meta_box(
-			'pageparentdiv',
-			'recruitment',
-			'side'
-		);
-
-	}
-
 	public function enqueue_scripts($hook) {
 		global $post_type;
 		if(($hook=='post.php' || $hook=='edit.php') && $post_type=='recruitment') {
-			wp_enqueue_style( 'recruitment', THEME_URI.'/assets/css/admin-recruitment.css', [], '' );
 			wp_enqueue_script( 'recruitment', THEME_URI.'/assets/js/admin-recruitment.js', array('jquery'), '1.0', false );
 			
 		}
@@ -154,4 +114,4 @@ class Admin_Recruitments {
 	}
 }
 
-Admin_Recruitments::instance();
+Admin_Recruitments::instance();

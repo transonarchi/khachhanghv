@@ -19,8 +19,8 @@ Tác giả: Quách Quang Ngọc. File này là ghi chú kiến trúc để ngư�
 | `inc/class-custom-types.php` | Đăng ký ~64 CPT + taxonomy (mỗi CPT có `capability_type` riêng, `map_meta_cap => true`) |
 | `inc/class-header.php` | Menu quản lý ở header, dựng theo option `menu_top/middle/bottom` |
 | `inc/class-api.php` | REST `theme-api/v1/*` dùng chung: phân quyền user, Google Drive, đếm media |
-| `inc/admin/` | Màn hình admin cho từng CPT; taxonomy dùng lớp chung `Admin_Taxonomies` (`class-admin-taxonomies.php`); ô "Tiêu đề ảnh thumbnail" của mọi post type dùng lớp chung `Admin_Post_Types` (`class-admin-post-types.php`, có nonce); riêng `passwords`, `province`, `hotel_project` có file riêng |
-| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES`: 88 taxonomy admin, mỗi dòng gồm `kind` (`count`/`named`/`plain`/`phone`), nhãn cột, CSS; thêm taxonomy mới = thêm 1 dòng. `Type_Catalog::POST_TYPES`: 73 post type có ô "Tiêu đề ảnh thumbnail"; thêm post type mới = thêm 1 slug |
+| `inc/admin/` | Màn hình admin: post type dùng lớp chung `Admin_Post_Types` (`class-admin-post-types.php`: meta box, cột, CSS, lọc nhóm, sắp xếp, ô "Tiêu đề ảnh thumbnail" có nonce), taxonomy dùng lớp chung `Admin_Taxonomies` (`class-admin-taxonomies.php`); file riêng chỉ cho code riêng thật: taxonomy `passwords`, `province`, `hotel_project`; post type `class-admin-duplicate-web-fb.php` (3 module Ảnh), `class-admin-recruitment.php`, `class-admin-xuonggo.php` |
+| `inc/class-type-catalog.php` | Bảng khai báo `Type_Catalog::TAXONOMIES`: 88 taxonomy admin, mỗi dòng gồm `kind` (`count`/`named`/`plain`/`phone`), nhãn cột, CSS; thêm taxonomy mới = thêm 1 dòng. `Type_Catalog::POST_TYPES`: 73 post type admin, mỗi dòng khai báo `css`, `no_parent_box`, `boxes`, `columns`, `unset_date`, `cat_filter`, `admin_order`, `extra` (xem chú thích trong bảng); thêm post type mới = thêm 1 dòng |
 | `modules/` | Mỗi chức năng nghiệp vụ 1 thư mục (xem *Kiến trúc module*); REST riêng `theme-api/v1/<slug>/*` |
 | `framework-customizations/extensions/shortcodes/shortcodes/` | Chỉ còn shortcode bố cục của page builder (section, column, text-block...) |
 | `libs/` | Thư viện front-end (Bootstrap 5, Select2, PhotoSwipe, Isotope, Owl, mark.js) |
@@ -192,6 +192,21 @@ define( 'HV_GOOGLE_SA_KEY_FILE', '/home/<user>/private/homeviet-sa.json' );
 Nếu không khai báo, theme dùng `private/homeviet-393309-29bc3ea4c795.json` trong thư mục theme (đã có `.htaccess` chặn; thư mục bị `.gitignore`).
 
 ## Lịch sử thay đổi
+
+### 4.26.0 – Gom lớp admin post type vào một lớp chung + bảng khai báo (Đợt 4, PR 3)
+- Không đổi hành vi (HTML admin, meta box, cột, hàng đợi CSS, thứ tự danh sách, thông báo, post meta sau khi lưu đều giữ nguyên; xem mục "Khác biệt không quan sát được" bên dưới).
+  `Type_Catalog::POST_TYPES` từ danh sách slug thành bảng `slug => cấu hình` (73 dòng, sinh bằng script từ code cũ): `css` (44 post type nạp `admin-<slug>.css`, 29 không; `css_post_new` chỉ `xuonggo`),
+  `no_parent_box` (13 post type giữ box thuộc tính trang cha), `boxes` (box gỡ thêm: `passwordsdiv`, `authordiv`, box taxonomy ngữ cảnh...), `columns` (`thumbnail_title` 17, trong đó `unset_date` 15; `note` 10; `zalo` 1; `dates` 3),
+  `cat_filter` (cpricing `cc`, task `tc`), `admin_order` (cpricing, task, cprovince, dprogress), `extra` (5 module có code riêng).
+- `Admin_Post_Types` nay gắn 1 lần các hook chung (`admin_enqueue_scripts`, `add_meta_boxes`, `disable_months_dropdown`, `manage_<slug>_posts_columns` + `_custom_column` ưu tiên 2, `restrict_manage_posts`, `parse_query`, `pre_get_posts`)
+  và rẽ nhánh theo post type hiện tại; hook lưu `_thumbnail_title` giữ như 4.25.0. Meta box chỉ còn gỡ cho post type đang mở (bản cũ gọi `remove_meta_box` cho cả 73 post type trên mọi màn hình sửa bài, tạo thêm mục rỗng vào `$wp_meta_boxes` của màn hình khác).
+- Xóa 68 file `class-admin-<slug>.php` (chỉ còn lớp rỗng/chép nhau). Code riêng thật giữ ở 3 file nạp theo khóa `extra`: `class-admin-duplicate-web-fb.php` (`Admin_Duplicate_Web_Fb`, 1 lớp tham số theo slug thay cho 3 file giống nhau của `media`, `mexterior`, `mconstruction`;
+  vẫn tạo 1 đối tượng mỗi module nên `?duplicate=1` vẫn in 3 thông báo giống nhau: lỗi vụn A3, sửa ở PR 5), `class-admin-recruitment.php` (chỉ còn AJAX `check_recruitment_exists`, chống trùng số điện thoại, JS), `class-admin-xuonggo.php` (chỉ còn gỡ menu con khách hàng).
+  `class-admin.php` bỏ ~70 dòng `require_once`, nạp `class-admin-post-types.php` ngay sau `class-admin-taxonomies.php` (hook lưu theo đúng thứ tự bảng = thứ tự nạp cũ; riêng hook của `document` nay đăng ký sau `Admin_Taxonomies`, hai bên không có hook trùng nên không ảnh hưởng).
+- Bỏ khi gom, vốn là mã chết không được hook: `post_content_editor()`, `postexcerpt2()`, các hàm cột bị chú thích hook, cột/hàm giá trị thừa trong các lớp (lỗi vụn A6). Giữ nguyên chưa sửa: lỗi vụn A1..A5, nonce của 4 hàm lưu riêng (B4b) để PR 5.
+- Cập nhật skill `tao-module-moi`, `quy-uoc-module-khachhanghv`, agent `reviewer`, `trinh-sat`: thêm module mới chỉ cần 1 dòng trong `Type_Catalog::POST_TYPES` (bỏ bước tạo `class-admin-<slug>.php` và sửa `class-admin.php`).
+- Khác biệt không quan sát được: thứ tự/số lần gọi callback hook admin (73 callback thành 1), 14 post type trước đây gắn hook cột nhưng không thêm cột nay không gắn hook.
+- Code: `inc/class-type-catalog.php`, `inc/admin/class-admin-post-types.php`, `inc/admin/class-admin-duplicate-web-fb.php`, `inc/admin/class-admin-recruitment.php`, `inc/admin/class-admin-xuonggo.php`, `inc/admin/class-admin.php`.
 
 ### 4.25.0 – Sửa lỗi bảo mật: ô "Tiêu đề ảnh thumbnail" thêm nonce, gom về 1 chỗ (Đợt 4, PR 2, B4)
 - Lỗi: 72/73 lớp admin post type lưu `_thumbnail_title` không kiểm nonce (chỉ `xuonggo` có). Nay mọi post type trong `Type_Catalog::POST_TYPES` (73 slug) dùng chung

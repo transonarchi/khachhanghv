@@ -9,6 +9,7 @@ description: Checklist thêm một module mới vào theme khachhanghv (post typ
 
 ## Bước 0. Chọn module mẫu
 Tìm module có sẵn giống nhất và xem commit thêm nó để chép đúng phong cách:
+(Các commit mẫu có file `inc/admin/class-admin-<slug>.php` và `class-admin-<slug>_cat.php`: từ 4.26.0 bỏ qua hai file đó, chỉ thêm dòng vào `Type_Catalog::POST_TYPES` / `TAXONOMIES`.)
 
 | Kiểu | Module mẫu | Commit tham khảo |
 |---|---|---|
@@ -26,14 +27,16 @@ Module giống hệt một module cũ mà chưa có family thì báo Kiến trú
       `supports => ['title','thumbnail']`), đặt ngay sau post type của module mẫu.
       Và `register_taxonomy('abc_cat', 'abc', ...)` với `capabilities` `manage_terms/edit_terms/delete_terms/assign_terms` = `edit_abcs`,
       `public => false`, `show_admin_column => true`, `rewrite => false`.
-- [ ] **2. `inc/admin/class-admin-abc.php`** (mới): lớp `Admin_Abc` chép từ module mẫu, đổi slug.
-      Ô `thumbnail_title` (in + lưu, có nonce) KHÔNG viết trong lớp này nữa: thêm slug vào `Type_Catalog::POST_TYPES`
-      (`Admin_Post_Types` lo; nonce `<slug>_thumbnail_title_nonce`). Không chép `thumbnail_title_field`/`save_<slug>_15` từ mẫu cũ.
+- [ ] **2. `inc/class-type-catalog.php`**: thêm 1 dòng vào `POST_TYPES` cho `abc` (cạnh module mẫu): `'abc' => [ 'css' => true ],`. Không còn file
+      `class-admin-abc.php`: meta box `slugdiv`/`pageparentdiv`, tắt lọc tháng, ô "Tiêu đề ảnh thumbnail" (nonce `<slug>_thumbnail_title_nonce`) do `Admin_Post_Types` lo.
+      Điểm khác khai báo bằng khóa (xem chú thích bảng): `css` (nạp `admin-abc.css`), `no_parent_box`, `boxes` (gỡ thêm box taxonomy ngữ cảnh,
+      vd `[ 'tagsdiv-version' => 'side' ]`), `columns` (`thumbnail_title`/`note`/`zalo`/`dates`), `unset_date`, `cat_filter`, `admin_order`, `extra`.
+      Chọn theo module mẫu giống nhất: xem dòng của module mẫu trong bảng. Code riêng thật (chống trùng...) thì thêm file `inc/admin/class-admin-<tên>.php` + khóa `extra`.
 - [ ] **3. `inc/class-type-catalog.php`**: thêm 1 dòng vào `TAXONOMIES` cho `abc_cat` (cạnh module mẫu), cùng `kind` với nhóm của module mẫu
       (`count` cho Card_Module/family dconstruction; `named` + `name` cho module View có nhóm). Không còn file `class-admin-abc_cat.php`;
       cột, slug tự động và CSS `manage-abc_cat.css` do `Admin_Taxonomies` lo.
-- [ ] **4. `inc/admin/class-admin.php`**: thêm 1 dòng `require_once THEME_DIR.'/inc/admin/class-admin-abc.php';` cạnh module mẫu (chỉ lớp post type).
-- [ ] **5. `assets/css/admin-abc.css`** (mới): `#newabc_cat_parent { display: none; }`.
+- [ ] **4.** (đã bỏ) `inc/admin/class-admin.php` không còn phải sửa: không có lớp admin riêng cho post type để nạp.
+- [ ] **5. `assets/css/admin-abc.css`** (mới, chỉ khi dòng bảng có `'css' => true`): `#newabc_cat_parent { display: none; }`.
 - [ ] **6. `assets/css/manage-abc_cat.css`** (mới): ẩn ô mô tả/slug/parent của màn hình nhóm, chép từ mẫu.
       Nếu `kind` là `named` hoặc `phone`: tạo thêm `assets/js/manage-abc_cat.js` (chép từ mẫu), vì `Admin_Taxonomies` tự nạp file này (thiếu là 404 như lỗi A1).
 - [ ] **7. `framework-customizations/theme/options/posts/abc.php`** (mới): option Unyson, box khóa `abc`, mọi khóa `abc_*`.
@@ -69,8 +72,8 @@ Link tùy ý và nút 1..5 (tự gắn bằng hook; tắt bằng `'applied_conte
 
 ## Kiểm tra
 ```bash
-php -l inc/class-custom-types.php inc/class-header.php inc/admin/class-admin.php inc/admin/class-admin-abc.php \
-  inc/class-type-catalog.php modules/abc/module.php framework-customizations/theme/options/posts/abc.php \
+php -l inc/class-custom-types.php inc/class-header.php inc/class-type-catalog.php \
+  inc/admin/class-admin-post-types.php modules/abc/module.php framework-customizations/theme/options/posts/abc.php \
   framework-customizations/theme/options/menu-settings.php
 grep -rln "abc" inc modules framework-customizations assets/css style.css README.md   # đủ các file trong checklist
 grep -n "<slug_mẫu>" <các file mới>                                                     # không còn sót slug của module mẫu
